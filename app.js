@@ -1529,84 +1529,11 @@
       });
     }
 
-    // Saved & Publish Modals
+    // Saved & Sync Actions
     document.getElementById("open-saved-btn").addEventListener("click", openSavedDrawer);
     document.getElementById("footer-open-saved").addEventListener("click", openSavedDrawer);
-    document.getElementById("open-publish-btn").addEventListener("click", () => openModal("publish-modal"));
-    document.getElementById("footer-open-publish").addEventListener("click", () => openModal("publish-modal"));
     const footerSyncBtn = document.getElementById("footer-sync-now");
     if (footerSyncBtn) footerSyncBtn.addEventListener("click", () => fetchLiveNews(true));
-
-    document.getElementById("publish-story-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const cat = document.getElementById("pub-category").value;
-      const lang = document.getElementById("pub-language")?.value || (cat === "Hindi" ? "Hindi" : "English");
-      const author = document.getElementById("pub-author").value.trim();
-      const title = document.getElementById("pub-title").value.trim();
-      const deck = document.getElementById("pub-deck").value.trim();
-      const bodyRaw = document.getElementById("pub-body").value.trim();
-      const isBreaking = document.getElementById("pub-breaking").checked;
-
-      const palettes = {
-        India: ["#0f172a", "#1e3a5f", "#f97316"],
-        Hindi: ["#7c2d12", "#c2410c", "#fb923c"],
-        World: ["#0f172a", "#1d4ed8", "#38bdf8"],
-        Business: ["#14532d", "#166534", "#4ade80"],
-        Technology: ["#1e1b4b", "#312e81", "#a78bfa"],
-        Politics: ["#450a0a", "#7f1d1d", "#f87171"],
-        Science: ["#042f2e", "#115e59", "#2dd4bf"],
-        Culture: ["#3b0764", "#581c87", "#e879f9"],
-        Sports: ["#0c4a6e", "#0369a1", "#38bdf8"],
-        Opinion: ["#18181b", "#27272a", "#f87171"]
-      };
-
-      const newArt = {
-        id: "art-" + Date.now(),
-        category: cat,
-        language: lang,
-        title,
-        deck,
-        author,
-        role: "Contributor",
-        publishedAt: "Just now",
-        readTime: `${Math.max(2, Math.ceil(bodyRaw.split(/\s+/).length / 180))} min read`,
-        isBreaking,
-        isHero: false,
-        isUserSubmitted: true,
-        sourceName: "Newsroom Desk",
-        sourceType: "Independent",
-        views: 1,
-        palette: palettes[cat] || palettes.World,
-        motif: "grid",
-        paragraphs: bodyRaw.split(/\n+/).filter(Boolean),
-        comments: []
-      };
-
-      state.articles.unshift(newArt);
-      saveJSON(STORAGE_KEYS.ARTICLES, state.articles);
-      submitToWeb3Forms({
-        subject: `New Story Submission: ${title}`,
-        name: author,
-        section: cat,
-        language: lang,
-        headline: title,
-        deck,
-        message: bodyRaw
-      }).catch(() => {});
-      if (isHttpOrigin()) {
-        fetch("/api/stories", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newArt)
-        }).catch(() => {});
-      }
-      e.target.reset();
-      closeModal("publish-modal");
-      resetFilters();
-      showToast(`Published to ${cat} & sent to editor inbox!`);
-      const feedSection = document.getElementById("news-feed-grid");
-      if (feedSection) feedSection.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
 
     // Newsletter (also forwarded to Web3Forms)
     document.getElementById("newsletter-form").addEventListener("submit", async (e) => {
