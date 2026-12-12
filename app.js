@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  const WEB3FORMS_KEY = "b7e1e262-42ee-417f-860c-a6cf78cc046b";
+
   const STORAGE_KEYS = {
     ARTICLES: "vartamandala_articles_v2",
     ADS: "vartamandala_ads_v1",
@@ -58,6 +60,22 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  async function submitToWeb3Forms(fields) {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        from_name: "The VartaMandala Website",
+        ...fields
+      })
+    });
+    return res.json();
   }
 
   function showToast(message) {
@@ -1566,6 +1584,15 @@
 
       state.articles.unshift(newArt);
       saveJSON(STORAGE_KEYS.ARTICLES, state.articles);
+      submitToWeb3Forms({
+        subject: `New Story Submission: ${title}`,
+        name: author,
+        section: cat,
+        language: lang,
+        headline: title,
+        deck,
+        message: bodyRaw
+      }).catch(() => {});
       if (isHttpOrigin()) {
         fetch("/api/stories", {
           method: "POST",
@@ -1576,19 +1603,108 @@
       e.target.reset();
       closeModal("publish-modal");
       resetFilters();
-      showToast(`Published to ${cat} & Latest Dispatches!`);
+      showToast(`Published to ${cat} & sent to editor inbox!`);
       const feedSection = document.getElementById("news-feed-grid");
       if (feedSection) feedSection.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    // Newsletter
-    document.getElementById("newsletter-form").addEventListener("submit", (e) => {
+    // Newsletter (also forwarded to Web3Forms)
+    document.getElementById("newsletter-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("newsletter-email").value.trim();
       const fb = document.getElementById("newsletter-feedback");
-      fb.textContent = `Subscribed ${email} to The 7 AM India Briefing.`;
+      fb.textContent = `Subscribing ${email}...`;
       fb.classList.remove("hidden");
+      await submitToWeb3Forms({
+        subject: "New Newsletter Subscriber — The VartaMandala",
+        name: "Newsletter Subscriber",
+        email,
+        message: `Please add ${email} to The 7 AM India Briefing.`
+      }).catch(() => null);
+      fb.textContent = `Subscribed ${email} to The 7 AM India Briefing.`;
       e.target.reset();
+    });
+
+    // Contact Us / Ad Booking Form (Web3Forms)
+    const openContact = (defaultTopic) => {
+      const topicEl = document.getElementById("contact-topic");
+      const statusEl = document.getElementById("contact-form-status");
+      if (topicEl && defaultTopic) topicEl.value = defaultTopic;
+      if (statusEl) statusEl.classList.add("hidden");
+      openModal("contact-modal");
+    };
+    const openContactTop = document.getElementById("open-contact-top");
+    if (openContactTop) openContactTop.addEventListener("click", () => openContact("General Newsroom Inquiry"));
+    const footerContact = document.getElementById("footer-open-contact");
+    if (footerContact) footerContact.addEventListener("click", () => openContact("General Newsroom Inquiry"));
+
+    const contactForm = document.getElementById("contact-web3-form");
+    if (contactForm) {
+      contactForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("contact-submit-btn");
+        const statusEl = document.getElementById("contact-form-status");
+        if (btn) btn.disabled = true;
+        if (statusEl) {
+          statusEl.textContent = "Sending message...";
+          statusEl.classList.remove("hidden");
+        }
+        try {
+          const result = await submitToWeb3Forms({
+            subject: `${document.getElementById("contact-topic").value} — The VartaMandala`,
+            topic: document.getElementById("contact-topic").value,
+            name: document.getElementById("contact-name").value.trim(),
+            email: document.getElementById("contact-email").value.trim(),
+            message: document.getElementById("contact-message").value.trim()
+          });
+          if (result && result.success) {
+            if (statusEl) statusEl.textContent = "Thank you! Your message has been sent to The VartaMandala desk.";
+            contactForm.reset();
+            showToast("Message sent successfully!");
+          } else {
+            if (statusEl) statusEl.textContent = result?.message || "Could not submit right now. Please try again.";
+          }
+        } catch {
+          if (statusEl) statusEl.textContent = "Network error while sending. Please try again.";
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    // About / Privacy Policy / Disclaimer Modal
+    const POLICY_CONTENT = {
+      about: {
+        title: "About The VartaMandala (द वार्तामंडला)",
+        html: `
+          <p><strong>The VartaMandala</strong> is an independent All-India multilingual digital newsroom delivering breaking stories, regional reporting, market snapshots, and live weather across <strong>English, Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, and Urdu</strong>.</p>
+          <p>Our goal is to keep readers across North, West, South, East, and Northeast India informed inside one fast, distraction-free platform without forcing redirects.</p>
+        `
+      },
+      privacy: {
+        title: "Privacy Policy",
+        html: `
+          <p><strong>The VartaMandala</strong> respects reader privacy. Reading lists, theme preferences, and custom demo placements are stored locally in your browser via <code>localStorage</code>.</p>
+          <p><strong>Advertising &amp; Cookies:</strong> This website integrates <strong>Google AdSense</strong> (<code>ca-pub-8061351759185876</code>). Google and third-party vendors may use cookies to serve ads based on prior visits. You may opt out of personalized advertising via Google Ads Settings.</p>
+          <p><strong>Forms:</strong> Information submitted through our Contact, Newsletter, or Dispatch submission forms is transmitted securely via Web3Forms solely to respond to your inquiry or editorial submission.</p>
+        `
+      },
+      disclaimer: {
+        title: "Editorial Disclaimer",
+        html: `
+          <p>News briefs, regional summaries, and market indicators on <strong>The VartaMandala</strong> are compiled for informational purposes from public wires, official bulletins, and contributor dispatches.</p>
+          <p>Sponsored placements and commercial announcements are clearly labeled as <strong>ADVERTISEMENT</strong>, <strong>SPONSORED</strong>, or <strong>PARTNER STORY</strong> in accordance with ASCI guidelines.</p>
+        `
+      }
+    };
+    document.querySelectorAll("[data-policy]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const entry = POLICY_CONTENT[btn.dataset.policy];
+        if (!entry) return;
+        document.getElementById("policy-heading").textContent = entry.title;
+        document.getElementById("policy-modal-body").innerHTML = entry.html;
+        openModal("policy-modal");
+      });
     });
 
     // Sticky Footer Ad close
