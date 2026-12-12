@@ -3,6 +3,7 @@
 
   const STORAGE_KEYS = {
     ARTICLES: "vartamandala_articles_v2",
+    ADS: "vartamandala_ads_v1",
     SAVED: "vartamandala_saved_v1",
     THEME: "vartamandala_theme_v1"
   };
@@ -10,6 +11,7 @@
   // Application State
   const state = {
     articles: loadJSON(STORAGE_KEYS.ARTICLES, window.INITIAL_ARTICLES),
+    ads: loadJSON(STORAGE_KEYS.ADS, window.DEFAULT_AD_CAMPAIGNS),
     savedIds: loadJSON(STORAGE_KEYS.SAVED, []),
     theme: localStorage.getItem(STORAGE_KEYS.THEME) || "light",
     category: "All",
@@ -17,9 +19,11 @@
     sourceFilter: "All",
     regionFilter: "All",
     searchQuery: "",
+    xrayMode: false,
     tickerIndex: 0,
     activeArticleId: null,
     readerFontSize: 17,
+    selectedSlotId: window.AD_SLOTS[0].id,
     trendingTopics: [],
     syncMeta: {
       mode: "connecting",
@@ -71,6 +75,7 @@
     bindEvents();
     renderAll();
     startBreakingTicker();
+    trackInitialImpressions();
     initAutoNewsSync();
     initAllIndiaWeather();
   }
@@ -105,6 +110,7 @@
     renderAllIndiaWeather();
     renderTrending();
     renderTickerHeadline();
+    renderAllAdSlots();
   }
 
   // ========================================================
@@ -684,6 +690,14 @@
 
     const cells = [];
     list.forEach((art, idx) => {
+      if (idx === 2 || (list.length <= 2 && idx === list.length - 1)) {
+        cells.push(`
+          <div class="native-ad-grid-cell">
+            <div class="ad-slot ad-slot-native" data-slot-id="native-infeed"></div>
+          </div>
+        `);
+      }
+
       const isSaved = state.savedIds.includes(art.id);
       const artLang = art.language || (art.category === "Hindi" ? "Hindi" : "English");
       cells.push(`
@@ -862,6 +876,8 @@
     updateReaderFont();
     updateReaderSaveBtn();
     renderComments(art);
+    renderAllAdSlots();
+    trackSlotImpression("in-article");
 
     openModal("article-modal");
     const sheet = document.querySelector("#article-modal .modal-sheet");
@@ -914,6 +930,7 @@
     renderSavedCount();
     renderHero();
     renderFeed();
+    renderAllAdSlots();
     if (state.activeArticleId === articleId) updateReaderSaveBtn();
   }
 
@@ -943,6 +960,253 @@
         .join("");
     }
     openModal("saved-modal");
+  }
+
+  // ========================================================
+  // AD SPACE SYSTEM & COMMERCIAL STUDIO
+  // ========================================================
+  function buildAdMarkup(slotSpec, campaign, isPreview = false) {
+    const isHorizontal = slotSpec.layout === "horizontal";
+    const themeClass = `ad-theme-${campaign.theme || "dark"}`;
+    const inlineBg =
+      campaign.theme === "accent"
+        ? `style="background: linear-gradient(135deg, ${escapeHTML(campaign.color)} 0%, #0f172a 135%);"`
+        : "";
+
+    const artThumb = campaign.imageUrl
+      ? `<img src="${escapeHTML(campaign.imageUrl)}" alt="${escapeHTML(campaign.sponsor)}" />`
+      : window.createEditorialArt([campaign.color || "#1d4ed8", "#0f172a", "#93c5fd"], "orbit", campaign.sponsor);
+
+    const manageChip = isPreview
+      ? ""
+      : `<button type="button" class="ad-manage-chip" data-edit-slot="${slotSpec.id}">Edit Ad</button>`;
+
+    const xrayOverlay = isPreview
+      ? ""
+      : `
+      <div class="ad-xray-overlay">
+        <span class="xray-title">${escapeHTML(slotSpec.name)}</span>
+        <span class="xray-specs">${escapeHTML(slotSpec.iabType)} · ${escapeHTML(slotSpec.cpm)} · ${escapeHTML(slotSpec.monthlyImpressions)}/mo</span>
+        <button type="button" class="xray-book-btn" data-edit-slot="${slotSpec.id}">Customize / Book This Slot</button>
+      </div>
+    `;
+
+    if (isHorizontal) {
+      return `
+        <div class="ad-creative ad-layout-horizontal ${themeClass}" ${inlineBg}>
+          <span class="ad-label-pill">${escapeHTML(campaign.badge || "ADVERTISEMENT")}</span>
+          ${manageChip}
+          <div class="ad-h-left">
+            <div class="ad-thumb">${artThumb}</div>
+            <div class="ad-text-group">
+              <div class="ad-sponsor-name">${escapeHTML(campaign.sponsor)}</div>
+              <div class="ad-headline">${escapeHTML(campaign.headline)}</div>
+              <p class="ad-copy">${escapeHTML(campaign.copy)}</p>
+            </div>
+          </div>
+          <button type="button" class="ad-cta-btn" data-ad-click="${slotSpec.id}">${escapeHTML(campaign.cta)}</button>
+          ${xrayOverlay}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="ad-creative ad-layout-vertical ${themeClass}" ${inlineBg}>
+        <span class="ad-label-pill">${escapeHTML(campaign.badge || "SPONSORED")}</span>
+        ${manageChip}
+        <div class="ad-v-media">${artThumb}</div>
+        <div class="ad-v-body">
+          <div class="ad-sponsor-name">${escapeHTML(campaign.sponsor)}</div>
+          <div class="ad-headline">${escapeHTML(campaign.headline)}</div>
+          <p class="ad-copy">${escapeHTML(campaign.copy)}</p>
+          <button type="button" class="ad-cta-btn" data-ad-click="${slotSpec.id}">${escapeHTML(campaign.cta)}</button>
+        </div>
+        ${xrayOverlay}
+      </div>
+    `;
+  }
+
+  function renderAllAdSlots() {
+    document.querySelectorAll(".ad-slot[data-slot-id]").forEach((container) => {
+      const slotId = container.dataset.slotId;
+      const spec = window.AD_SLOTS.find((s) => s.id === slotId);
+      const campaign = state.ads[slotId] || window.DEFAULT_AD_CAMPAIGNS[slotId];
+      if (!spec || !campaign) return;
+      container.innerHTML = buildAdMarkup(spec, campaign, false);
+    });
+  }
+
+  function trackInitialImpressions() {
+    window.AD_SLOTS.forEach((slot) => {
+      if (slot.id !== "in-article") {
+        trackSlotImpression(slot.id);
+      }
+    });
+  }
+
+  function trackSlotImpression(slotId) {
+    if (!state.ads[slotId]) return;
+    state.ads[slotId].impressions = (state.ads[slotId].impressions || 0) + 1;
+    saveJSON(STORAGE_KEYS.ADS, state.ads);
+  }
+
+  function handleAdClick(slotId) {
+    const campaign = state.ads[slotId];
+    if (!campaign) return;
+    campaign.clicks = (campaign.clicks || 0) + 1;
+    saveJSON(STORAGE_KEYS.ADS, state.ads);
+
+    if (slotId === "in-article" || slotId === "sticky-footer" || campaign.url === "#advertise") {
+      openAdStudio(slotId);
+      showToast(`Recorded ad click for ${campaign.sponsor} — opened Ad Studio`);
+      return;
+    }
+
+    if (campaign.url && /^https?:\/\//i.test(campaign.url)) {
+      window.open(campaign.url, "_blank", "noopener,noreferrer");
+    }
+    showToast(`Tracked click on ${campaign.sponsor} (${campaign.clicks} total clicks)`);
+  }
+
+  function toggleXrayMode(forceState) {
+    state.xrayMode = typeof forceState === "boolean" ? forceState : !state.xrayMode;
+    document.body.classList.toggle("xray-mode", state.xrayMode);
+    document.getElementById("xray-state-label").textContent = state.xrayMode ? "Blueprint ON" : "Live";
+    showToast(state.xrayMode ? "Ad Slot Blueprint enabled — click any slot to customize" : "Ad Slot Blueprint hidden");
+  }
+
+  function openAdStudio(slotId = window.AD_SLOTS[0].id, initialTab = "builder") {
+    state.selectedSlotId = slotId;
+    populateSlotSelector();
+    loadSlotIntoBuilderForm(slotId);
+    renderInventoryTab();
+    renderAnalyticsTab();
+    switchStudioTab(initialTab);
+    openModal("ad-studio-modal");
+  }
+
+  function populateSlotSelector() {
+    const select = document.getElementById("ad-slot-select");
+    select.innerHTML = window.AD_SLOTS.map(
+      (s) => `<option value="${s.id}">${escapeHTML(s.name)} (${escapeHTML(s.iabType)})</option>`
+    ).join("");
+    select.value = state.selectedSlotId;
+  }
+
+  function loadSlotIntoBuilderForm(slotId) {
+    state.selectedSlotId = slotId;
+    const campaign = state.ads[slotId] || window.DEFAULT_AD_CAMPAIGNS[slotId];
+    document.getElementById("ad-slot-select").value = slotId;
+    document.getElementById("ad-sponsor-input").value = campaign.sponsor || "";
+    document.getElementById("ad-badge-input").value = campaign.badge || "ADVERTISEMENT";
+    document.getElementById("ad-headline-input").value = campaign.headline || "";
+    document.getElementById("ad-copy-input").value = campaign.copy || "";
+    document.getElementById("ad-cta-input").value = campaign.cta || "";
+    document.getElementById("ad-url-input").value = campaign.url && campaign.url !== "#advertise" ? campaign.url : "";
+    document.getElementById("ad-color-input").value = campaign.color || "#1d4ed8";
+    document.getElementById("ad-color-hex").textContent = campaign.color || "#1d4ed8";
+    document.getElementById("ad-theme-select").value = campaign.theme || "dark";
+    document.getElementById("ad-image-input").value = campaign.imageUrl || "";
+    updateBuilderPreview();
+  }
+
+  function getFormCampaignDraft() {
+    const existing = state.ads[state.selectedSlotId] || {};
+    return {
+      sponsor: document.getElementById("ad-sponsor-input").value.trim() || "Your Brand",
+      badge: document.getElementById("ad-badge-input").value,
+      headline: document.getElementById("ad-headline-input").value.trim() || "Headline Preview",
+      copy: document.getElementById("ad-copy-input").value.trim() || "Describe your offer clearly.",
+      cta: document.getElementById("ad-cta-input").value.trim() || "Learn More",
+      url: document.getElementById("ad-url-input").value.trim() || "#advertise",
+      color: document.getElementById("ad-color-input").value,
+      theme: document.getElementById("ad-theme-select").value,
+      imageUrl: document.getElementById("ad-image-input").value.trim(),
+      impressions: existing.impressions || 1,
+      clicks: existing.clicks || 0
+    };
+  }
+
+  function updateBuilderPreview() {
+    const spec = window.AD_SLOTS.find((s) => s.id === state.selectedSlotId);
+    if (!spec) return;
+    document.getElementById("preview-slot-dims").textContent = `${spec.iabType} · ${spec.cpm}`;
+    document.getElementById("ad-color-hex").textContent = document.getElementById("ad-color-input").value;
+    const draft = getFormCampaignDraft();
+    document.getElementById("ad-live-preview-box").innerHTML = `
+      <div class="ad-slot" style="min-height: ${spec.layout === "horizontal" ? "100px" : "260px"};">
+        ${buildAdMarkup(spec, draft, true)}
+      </div>
+    `;
+  }
+
+  function renderInventoryTab() {
+    document.getElementById("inventory-table-wrap").innerHTML = window.AD_SLOTS.map((slot) => {
+      const active = state.ads[slot.id];
+      return `
+        <div class="inventory-card">
+          <div class="inventory-card-head">
+            <h4>${escapeHTML(slot.name)}</h4>
+            <span class="cpm-pill">${escapeHTML(slot.cpm)}</span>
+          </div>
+          <div class="inventory-specs">${escapeHTML(slot.iabType)} · Est. ${escapeHTML(slot.monthlyImpressions)} monthly impressions</div>
+          <p class="inventory-desc">${escapeHTML(slot.description)}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:6px;">
+            <span style="font-size:12px; color:var(--ink-muted);">Current: <strong>${escapeHTML(active ? active.sponsor : "Available")}</strong></span>
+            <button type="button" class="btn btn-outline btn-sm" data-pick-inventory="${slot.id}">Customize Slot</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderAnalyticsTab() {
+    let totalImp = 0;
+    let totalClicks = 0;
+    const rows = window.AD_SLOTS.map((slot) => {
+      const ad = state.ads[slot.id] || { sponsor: "-", impressions: 0, clicks: 0 };
+      const imp = ad.impressions || 0;
+      const clk = ad.clicks || 0;
+      const ctr = imp > 0 ? ((clk / imp) * 100).toFixed(2) : "0.00";
+      totalImp += imp;
+      totalClicks += clk;
+      return `
+        <tr>
+          <td><strong>${escapeHTML(slot.name)}</strong><br/><span style="font-size:11px; color:var(--ink-muted);">${escapeHTML(slot.iabType)}</span></td>
+          <td>${escapeHTML(ad.sponsor)}</td>
+          <td>${imp.toLocaleString()}</td>
+          <td>${clk.toLocaleString()}</td>
+          <td><strong>${ctr}%</strong></td>
+        </tr>
+      `;
+    }).join("");
+
+    const avgCtr = totalImp > 0 ? ((totalClicks / totalImp) * 100).toFixed(2) : "0.00";
+    document.getElementById("analytics-summary").innerHTML = `
+      <div class="metric-card"><div class="metric-label">Total Impressions</div><div class="metric-value">${totalImp.toLocaleString()}</div></div>
+      <div class="metric-card"><div class="metric-label">Total Ad Clicks</div><div class="metric-value">${totalClicks.toLocaleString()}</div></div>
+      <div class="metric-card"><div class="metric-label">Blended CTR</div><div class="metric-value">${avgCtr}%</div></div>
+    `;
+
+    document.getElementById("analytics-rows").innerHTML = `
+      <table class="analytics-table">
+        <thead>
+          <tr><th>Ad Placement</th><th>Active Sponsor</th><th>Impressions</th><th>Clicks</th><th>CTR</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function switchStudioTab(tabName) {
+    document.querySelectorAll(".studio-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll(".studio-panel").forEach((panel) => {
+      panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
+    });
+    if (tabName === "analytics") renderAnalyticsTab();
+    if (tabName === "inventory") renderInventoryTab();
   }
 
   // ========================================================
@@ -1097,12 +1361,33 @@
       renderAll();
     });
 
-    // Delegated clicks for articles and save buttons
+    // Delegated clicks for articles, save buttons, and ad interactions
     document.addEventListener("click", (e) => {
       const saveBtn = e.target.closest("[data-save-id]");
       if (saveBtn) {
         e.stopPropagation();
         toggleSaveArticle(saveBtn.dataset.saveId);
+        return;
+      }
+
+      const editSlotBtn = e.target.closest("[data-edit-slot]");
+      if (editSlotBtn) {
+        e.stopPropagation();
+        openAdStudio(editSlotBtn.dataset.editSlot, "builder");
+        return;
+      }
+
+      const adClickBtn = e.target.closest("[data-ad-click]");
+      if (adClickBtn) {
+        e.stopPropagation();
+        handleAdClick(adClickBtn.dataset.adClick);
+        return;
+      }
+
+      const invPick = e.target.closest("[data-pick-inventory]");
+      if (invPick) {
+        loadSlotIntoBuilderForm(invPick.dataset.pickInventory);
+        switchStudioTab("builder");
         return;
       }
 
@@ -1177,6 +1462,54 @@
       e.target.reset();
       showToast("Comment posted");
     });
+
+    // X-Ray & Studio Triggers
+    document.getElementById("toggle-xray-btn").addEventListener("click", () => toggleXrayMode());
+    document.getElementById("sidebar-toggle-xray").addEventListener("click", () => toggleXrayMode());
+    document.getElementById("footer-toggle-xray").addEventListener("click", () => toggleXrayMode());
+
+    document.getElementById("open-ad-studio-top").addEventListener("click", () => openAdStudio("leaderboard-top", "builder"));
+    document.getElementById("sidebar-open-studio").addEventListener("click", () => openAdStudio("sidebar-mpu", "builder"));
+    document.getElementById("footer-open-studio").addEventListener("click", () => openAdStudio("leaderboard-top", "builder"));
+    document.getElementById("open-media-kit-nav").addEventListener("click", () => openAdStudio("leaderboard-top", "inventory"));
+    document.getElementById("footer-open-mediakit").addEventListener("click", () => openAdStudio("leaderboard-top", "inventory"));
+
+    document.querySelectorAll(".studio-tab").forEach((tab) => {
+      tab.addEventListener("click", () => switchStudioTab(tab.dataset.tab));
+    });
+
+    document.getElementById("ad-slot-select").addEventListener("change", (e) => {
+      loadSlotIntoBuilderForm(e.target.value);
+    });
+    ["ad-sponsor-input", "ad-badge-input", "ad-headline-input", "ad-copy-input", "ad-cta-input", "ad-url-input", "ad-color-input", "ad-theme-select", "ad-image-input"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateBuilderPreview);
+    });
+
+    document.getElementById("ad-builder-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.ads[state.selectedSlotId] = getFormCampaignDraft();
+      saveJSON(STORAGE_KEYS.ADS, state.ads);
+      renderAllAdSlots();
+      renderInventoryTab();
+      showToast("Live ad published to placement!");
+    });
+
+    document.getElementById("restore-slot-default-btn").addEventListener("click", () => {
+      state.ads[state.selectedSlotId] = structuredClone(window.DEFAULT_AD_CAMPAIGNS[state.selectedSlotId]);
+      saveJSON(STORAGE_KEYS.ADS, state.ads);
+      loadSlotIntoBuilderForm(state.selectedSlotId);
+      renderAllAdSlots();
+      showToast("Restored default house ad");
+    });
+
+    const exportAdsBtn = document.getElementById("export-ads-json-btn");
+    if (exportAdsBtn) {
+      exportAdsBtn.addEventListener("click", () => {
+        const snippet = `window.DEFAULT_AD_CAMPAIGNS = ${JSON.stringify(state.ads, null, 2)};`;
+        navigator.clipboard?.writeText(snippet).catch(() => {});
+        showToast("Copied DEFAULT_AD_CAMPAIGNS config — paste into data.js for all visitors!");
+      });
+    }
 
     // Saved & Publish Modals
     document.getElementById("open-saved-btn").addEventListener("click", openSavedDrawer);
@@ -1258,14 +1591,22 @@
       e.target.reset();
     });
 
+    // Sticky Footer Ad close
+    document.getElementById("close-anchor-ad").addEventListener("click", () => {
+      document.getElementById("sticky-anchor-ad").classList.add("hidden");
+      document.body.style.paddingBottom = "0";
+    });
+
     // Reset demo data
     document.getElementById("footer-reset-demo").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEYS.ARTICLES);
+      localStorage.removeItem(STORAGE_KEYS.ADS);
       localStorage.removeItem(STORAGE_KEYS.SAVED);
       state.articles = structuredClone(window.INITIAL_ARTICLES);
+      state.ads = structuredClone(window.DEFAULT_AD_CAMPAIGNS);
       state.savedIds = [];
       resetFilters();
-      showToast("Demo news reset");
+      showToast("Demo news and ad campaigns reset");
     });
   }
 
