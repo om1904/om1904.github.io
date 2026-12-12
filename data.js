@@ -721,11 +721,11 @@ window.DEFAULT_AD_CAMPAIGNS = {
     clicks: 425
   },
   "in-article": {
-    sponsor: "The VartaMandala Studio",
+    sponsor: "The VartaMandala Partner Desk",
     badge: "SPONSORED",
     headline: "Place Your Brand Inside All-India Multilingual Journalism",
-    copy: "Reach readers across 11 Indian languages inside deep reads. Customize this slot live in Ad Studio.",
-    cta: "Customize Ad Slot",
+    copy: "Reach readers across 11 Indian languages inside deep reads. Reserve this placement via Contact Us.",
+    cta: "Advertise With Us",
     url: "#advertise",
     color: "#b91c1c",
     theme: "accent",
@@ -734,11 +734,11 @@ window.DEFAULT_AD_CAMPAIGNS = {
     clicks: 294
   },
   "sticky-footer": {
-    sponsor: "VartaMandala Ad Network",
+    sponsor: "The VartaMandala",
     badge: "ADVERTISEMENT",
-    headline: "Advertise across All-India English, Hindi & Regional Editions — starting ₹150 CPM.",
-    copy: "Self-serve IAB ad spaces with live preview, INR rate card, and AdSense support.",
-    cta: "Open Ad Studio",
+    headline: "Advertise across All-India English, Hindi & Regional Editions.",
+    copy: "High-visibility IAB ad spaces & Google AdSense placements across India.",
+    cta: "Book Ad Space",
     url: "#advertise",
     color: "#111827",
     theme: "dark",
