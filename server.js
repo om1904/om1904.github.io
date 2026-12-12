@@ -124,9 +124,82 @@ const NEWS_FEEDS = [
     url: "https://news.google.com/rss/search?q=%E0%A4%A6%E0%A4%BF%E0%A4%B2%E0%A5%8D%E0%A4%B2%E0%A5%80+OR+%E0%A4%89%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%B0+%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A6%E0%A5%87%E0%A4%B6+OR+%E0%A4%AC%E0%A4%BF%E0%A4%B9%E0%A4%BE%E0%A4%B0+OR+%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BE%E0%A4%A8+OR+%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%B0%E0%A4%BE%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A5%8D%E0%A4%B0&hl=hi&gl=IN&ceid=IN:hi"
   },
   {
+    name: "Google News · বাংলা (Bengali)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Bengali",
+    region: "East & NE",
+    url: "https://news.google.com/rss?hl=bn&gl=IN&ceid=IN:bn"
+  },
+  {
+    name: "Google News · मराठी (Marathi)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Marathi",
+    region: "West",
+    url: "https://news.google.com/rss?hl=mr&gl=IN&ceid=IN:mr"
+  },
+  {
+    name: "Google News · தமிழ் (Tamil)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Tamil",
+    region: "South",
+    url: "https://news.google.com/rss?hl=ta&gl=IN&ceid=IN:ta"
+  },
+  {
+    name: "Google News · తెలుగు (Telugu)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Telugu",
+    region: "South",
+    url: "https://news.google.com/rss?hl=te&gl=IN&ceid=IN:te"
+  },
+  {
+    name: "Google News · ગુજરાતી (Gujarati)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Gujarati",
+    region: "West",
+    url: "https://news.google.com/rss?hl=gu&gl=IN&ceid=IN:gu"
+  },
+  {
+    name: "Google News · ಕನ್ನಡ (Kannada)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Kannada",
+    region: "South",
+    url: "https://news.google.com/rss?hl=kn&gl=IN&ceid=IN:kn"
+  },
+  {
+    name: "Google News · മലയാളം (Malayalam)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Malayalam",
+    region: "South",
+    url: "https://news.google.com/rss?hl=ml&gl=IN&ceid=IN:ml"
+  },
+  {
+    name: "Google News · ਪੰਜਾਬੀ (Punjabi)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Punjabi",
+    region: "North",
+    url: "https://news.google.com/rss?hl=pa&gl=IN&ceid=IN:pa"
+  },
+  {
+    name: "Google News · اردو (Urdu)",
+    sourceType: "Google News",
+    defaultCategory: "India",
+    language: "Urdu",
+    region: "All India",
+    url: "https://news.google.com/rss?hl=ur&gl=IN&ceid=IN:ur"
+  },
+  {
     name: "BBC News हिंदी",
     sourceType: "Indian Press",
     defaultCategory: "Hindi",
+    language: "Hindi",
     region: "All India",
     isHindi: true,
     url: "https://feeds.bbci.co.uk/hindi/rss.xml"
@@ -135,17 +208,10 @@ const NEWS_FEEDS = [
     name: "Amar Ujala",
     sourceType: "Indian Press",
     defaultCategory: "Hindi",
+    language: "Hindi",
     region: "North",
     isHindi: true,
     url: "https://www.amarujala.com/rss/breaking-news.xml"
-  },
-  {
-    name: "Navbharat Times",
-    sourceType: "Indian Press",
-    defaultCategory: "Hindi",
-    region: "North",
-    isHindi: true,
-    url: "https://navbharattimes.indiatimes.com/rssfeedsdefault.cms"
   },
   {
     name: "Times of India",
@@ -188,13 +254,6 @@ const NEWS_FEEDS = [
     defaultCategory: "Business",
     region: "All India",
     url: "https://www.livemint.com/rss/news"
-  },
-  {
-    name: "Deccan Herald",
-    sourceType: "Indian Press",
-    defaultCategory: "India",
-    region: "South",
-    url: "https://www.deccanherald.com/rss/india.xml"
   },
   {
     name: "NDTV India",
@@ -318,13 +377,37 @@ function categorizeText(text, fallback = "India") {
   return fallback;
 }
 
-function buildInHouseReport({ title, cleanDesc, category, isHindi }) {
-  if (isHindi) {
+function detectLanguage(text, feedMeta) {
+  if (feedMeta.language) return feedMeta.language;
+  if (feedMeta.isHindi) return "Hindi";
+  const s = String(text || "");
+  if (/[\u0980-\u09FF]/.test(s)) return "Bengali";
+  if (/[\u0B80-\u0BFF]/.test(s)) return "Tamil";
+  if (/[\u0C00-\u0C7F]/.test(s)) return "Telugu";
+  if (/[\u0A80-\u0AFF]/.test(s)) return "Gujarati";
+  if (/[\u0C80-\u0CFF]/.test(s)) return "Kannada";
+  if (/[\u0D00-\u0D7F]/.test(s)) return "Malayalam";
+  if (/[\u0A00-\u0A7F]/.test(s)) return "Punjabi";
+  if (/[\u0600-\u06FF]/.test(s)) return "Urdu";
+  if (/[\u0900-\u097F]/.test(s)) return "Hindi";
+  return "English";
+}
+
+function buildInHouseReport({ title, cleanDesc, category, isHindi, language }) {
+  if (isHindi || language === "Hindi") {
     return [
       `नई दिल्ली / मुंबई — ${title}। ${cleanDesc}`,
       `द वार्तामंडला हिंदी डेस्क के अनुसार, इस घटनाक्रम का सीधा असर संबंधित नीतिगत, आर्थिक और क्षेत्रीय प्राथमिकताओं पर देखने को मिल रहा है। विशेषज्ञ और स्थानीय प्रशासन लगातार स्थिति की समीक्षा कर रहे हैं।`,
-      `इस विषय से जुड़े प्रमुख बिंदुओं में पारदर्शिता, समयबद्ध क्रियान्वयन और आम नागरिकों व बाजार पर पड़ने वाला व्यावहारिक प्रभाव शामिल है। आगामी चरण में संबंधित विभागों की आधिकारिक घोषणाओं पर नजर बनी हुई है।`,
+      `इस विषय से जुड़े प्रमुख बिंदुओं में पारदर्ता, समयबद्ध क्रियान्वयन और आम नागरिकों व बाजार पर पड़ने वाला व्यावहारिक प्रभाव शामिल है। आगामी चरण में संबंधित विभागों की आधिकारिक घोषणाओं पर नजर बनी हुई है।`,
       `द वार्तामंडला की संपादकीय टीम इस खबर से जुड़े हर नए अपडेट को सीधे इसी मंच पर प्रकाशित करती रहेगी।`
+    ];
+  }
+
+  if (language && language !== "English") {
+    return [
+      `${title} — ${cleanDesc}`,
+      `The VartaMandala ${language} Regional Desk is tracking this development across state and national channels, highlighting its regional policy, economic, and civic impact.`,
+      `Verified updates and regional highlights from this ${language} edition are compiled directly on The VartaMandala so readers can follow all Indian languages in one place.`
     ];
   }
 
@@ -396,7 +479,8 @@ function parseFeedXML(xml, feedMeta) {
       refOutlet = feedMeta.name.split("·")[0].trim();
     }
 
-    const isHindi = Boolean(feedMeta.isHindi) || /[\u0900-\u097F]/.test(rawTitle);
+    const language = detectLanguage(rawTitle, feedMeta);
+    const isHindi = language === "Hindi";
     const rawDesc =
       extractTag(block, "description") ||
       extractTag(block, "summary") ||
@@ -407,10 +491,10 @@ function parseFeedXML(xml, feedMeta) {
     if (feedMeta.sourceType === "Google News" && cleanDesc.startsWith(rawTitle)) {
       cleanDesc = cleanDesc.slice(rawTitle.length).trim();
     }
-    if (!cleanDesc || cleanDesc.length < 24) {
+    if (!cleanDesc || cleanDesc.length < 20) {
       cleanDesc = isHindi
         ? `${rawTitle} से जुड़ा ताज़ा राष्ट्रीय और क्षेत्रीय विवरण द वार्तामंडला डेस्क पर पढ़ें।`
-        : `Developing All-India report on ${rawTitle}, compiled by The VartaMandala News Desk.`;
+        : `${rawTitle} — All-India ${language} Desk report on The VartaMandala.`;
     }
     if (cleanDesc.length > 240) {
       cleanDesc = cleanDesc.slice(0, 237).trimEnd() + "...";
@@ -426,16 +510,17 @@ function parseFeedXML(xml, feedMeta) {
     const region = detectRegion(`${rawTitle} ${cleanDesc}`, feedMeta.region || "All India");
     const visual = CATEGORY_PALETTES[category] || CATEGORY_PALETTES.India;
     const timestamp = Number.isFinite(Date.parse(pubDateRaw)) ? Date.parse(pubDateRaw) : Date.now();
-    const idHash = crypto.createHash("sha1").update(`${rawTitle}|${category}`).digest("hex").slice(0, 12);
+    const idHash = crypto.createHash("sha1").update(`${rawTitle}|${language}`).digest("hex").slice(0, 12);
 
     items.push({
       id: `live-${idHash}`,
       category,
+      language,
       region,
       title: rawTitle,
       deck: cleanDesc,
-      author: isHindi ? "द वार्तामंडला हिंदी डेस्क" : "The VartaMandala Desk",
-      role: `${refOutlet} Reference · ${region}`,
+      author: isHindi ? "द वार्तामंडला हिंदी डेस्क" : `The VartaMandala ${language} Desk`,
+      role: `${refOutlet} Reference · ${language} · ${region}`,
       sourceName: refOutlet,
       sourceType: feedMeta.sourceType,
       refUrl: /^https?:\/\//i.test(link) ? link : "",
@@ -449,7 +534,7 @@ function parseFeedXML(xml, feedMeta) {
       views: Math.max(8500, Math.round(72000 - Math.min(60000, (Date.now() - timestamp) / 1400))),
       palette: visual.palette,
       motif: visual.motif,
-      paragraphs: buildInHouseReport({ title: rawTitle, cleanDesc, category, isHindi }),
+      paragraphs: buildInHouseReport({ title: rawTitle, cleanDesc, category, isHindi, language }),
       comments: []
     });
   }
@@ -494,28 +579,34 @@ function extractTrendingTopics(articles) {
 }
 
 function assignPlacements(articles) {
-  // Sort newest first, interleaving English All-India and Hindi stories on Front Page
+  // Sort newest first, interleaving English, Hindi, and all Regional Indian Languages on Front Page
   const sorted = [...articles].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-  const english = sorted.filter((a) => a.category !== "Hindi").slice(0, 75);
-  const hindi = sorted.filter((a) => a.category === "Hindi").slice(0, 30);
+  const english = sorted.filter((a) => (a.language || "English") === "English").slice(0, 65);
+  const hindi = sorted.filter((a) => a.language === "Hindi" || a.category === "Hindi").slice(0, 28);
+  const regional = sorted.filter(
+    (a) => a.language && a.language !== "English" && a.language !== "Hindi"
+  ).slice(0, 54);
 
   const interleaved = [];
   let ei = 0;
   let hi = 0;
-  while (ei < english.length || hi < hindi.length) {
-    if (ei < english.length) interleaved.push(english[ei++]);
+  let ri = 0;
+  while (ei < english.length || hi < hindi.length || ri < regional.length) {
     if (ei < english.length) interleaved.push(english[ei++]);
     if (hi < hindi.length) interleaved.push(hindi[hi++]);
+    if (ri < regional.length) interleaved.push(regional[ri++]);
+    if (ei < english.length) interleaved.push(english[ei++]);
   }
 
-  // Front Page Hero: 1 English lead + 2 English + 1 Hindi secondary
-  let heroId = english[0]?.id || interleaved[0]?.id;
+  // Front Page Hero: 1 English lead + 1 English + 1 Hindi + 1 Regional Language secondary
+  const heroId = english[0]?.id || interleaved[0]?.id;
   const secondaryIds = new Set(
-    [english[1]?.id, hindi[0]?.id, english[2]?.id].filter(Boolean)
+    [english[1]?.id, hindi[0]?.id, regional[0]?.id || english[2]?.id].filter(Boolean)
   );
 
   return interleaved.map((art, index) => ({
     ...art,
+    language: art.language || (art.category === "Hindi" ? "Hindi" : "English"),
     publishedAt: formatRelativeTime(art.timestamp),
     isTrending: true,
     trendRank: index + 1,
