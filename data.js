@@ -367,188 +367,220 @@ window.INITIAL_ARTICLES = [
       "वैज्ञानिकों ने बताया कि सटीक पूर्वानुमान से ओडिशा, आंध्र प्रदेश और तमिलनाडु के तटीय जिलों में आपदा प्रबंधन की तैयारी और भी प्रभावी हो सकेगी।"
     ],
     comments: []
+  },
+  {
+    id: "art-bn-1",
+    category: "India",
+    language: "Bengali",
+    region: "East & NE",
+    title: "কলকাতা ও পূর্ব ভারতের বন্দরগুলিতে ডিজিটাল পণ্য পরিবহন ব্যবস্থা চালু",
+    deck: "পূর্ব ভারত ও উত্তর-পূর্বের বাণিজ্যিক করিডোর আরও দ্রুত করতে নতুন লজিস্টিকস পরিকাঠামো।",
+    author: "দ বার্তামণ্ডলা বাংলা ডেস্ক",
+    role: "বাংলা সংবাদ ব्यूরো",
+    publishedAt: "45 mins ago",
+    readTime: "3 min read",
+    isBreaking: true,
+    views: 26200,
+    palette: ["#0f172a", "#1e3a5f", "#38bdf8"],
+    motif: "wave",
+    paragraphs: [
+      "কলকাতা — পূর্ব ভারত ও উত্তর-পূর্ব রাজ্যগুলির মধ্যে পণ্য পরিবহন দ্রুত করতে আধুনিক ডিজিটাল কাস্টমস ও বন্দর সংযোগ ব্যবস্থা চালু করা হয়েছে।",
+      "বাণিজ্য বিশেষজ্ঞদের মতে, এই উদ্যোগে ক্ষুদ্র ও মাঝারি শিল্পগুলির রপ্তানি সময় উল্লেখযোগ্যভাবে কমবে।"
+    ],
+    comments: []
+  },
+  {
+    id: "art-mr-1",
+    category: "India",
+    language: "Marathi",
+    region: "West",
+    title: "पुणे व मुंबई औद्योगिक पट्ट्यात हरित ऊर्जा प्रकल्पांना गती; रोजगाराच्या नव्या संधी",
+    deck: "महाराष्ट्रातील उत्पादन क्षेत्रात सौर ऊर्जा आणि ईव्ही तंत्रज्ञानाची नवी गुंतवणूक.",
+    author: "द वार्तामंडला मराठी डेस्क",
+    role: "मराठी बातम्या विभाग",
+    publishedAt: "55 mins ago",
+    readTime: "3 min read",
+    isBreaking: false,
+    views: 24800,
+    palette: ["#14532d", "#166534", "#4ade80"],
+    motif: "city",
+    paragraphs: [
+      "मुंबई / पुणे — महाराष्ट्रातील प्रमुख औद्योगिक केंद्रांमध्ये हरित ऊर्जा आणि इलेक्ट्रिक वाहन सुटे भाग निर्मितीसाठी नव्या गुंतवणुकीला वेग आला आहे.",
+      "उद्योग तज्ज्ञांच्या मते, स्थानिक अभियांत्रिकी व तांत्रिक कौशल्यामुळे हजारो नव्या रोजगार संधी निर्माण होणार आहेत."
+    ],
+    comments: []
+  },
+  {
+    id: "art-ta-1",
+    category: "India",
+    language: "Tamil",
+    region: "South",
+    title: "சென்னை மற்றும் கோவை தொழில்நுட்ப மையங்களில் புதிய மின்னணு உற்பத்தி விரிவாக்கம்",
+    deck: "தமிழ்நாட்டில் குறைந்த ஆற்றல் சிப் வடிவமைப்பு மற்றும் பசுமை உற்பத்தி வளர்ச்சி.",
+    author: "தி வார்த்தாமண்டலா தமிழ் பிரிவு",
+    role: "தமிழ் செய்திப் பிரிவு",
+    publishedAt: "1 hr ago",
+    readTime: "3 min read",
+    isBreaking: false,
+    views: 23900,
+    palette: ["#1e1b4b", "#312e81", "#a78bfa"],
+    motif: "grid",
+    paragraphs: [
+      "சென்னை — தமிழ்நாட்டின் முக்கிய தொழில்நுட்ப மற்றும் மின்னணு உற்பத்தி மையங்களில் புதிய ஆராய்ச்சி மற்றும் வடிவமைப்பு அலகுகள் தொடங்கப்பட்டுள்ளன.",
+      "தொழில்துறை வல்லுநர்கள் கூறுகையில், இந்திய அளவிலான மின்னணு ஏற்றுமதியில் தென்னிந்தியாவின் பங்கு மேலும் அதிகரிக்கும் என எதிர்பார்க்கப்படுகிறது."
+    ],
+    comments: []
+  },
+  {
+    id: "art-te-1",
+    category: "India",
+    language: "Telugu",
+    region: "South",
+    title: "హైదరాబాద్ మరియు విశాఖపట్నం టెక్ కారిడార్లలో కొత్త ఏఐ, లైఫ్ సైన్సెస్ కేంద్రాలు",
+    deck: "దక్షిణ భారతదేశంలో డిజిటల్ ఆవిష్కరణలు మరియు పరిశోధనలకు కొత్త ఊపు.",
+    author: "ది వార్తామండల తెలుగు డెస్క్",
+    role: "తెలుగు వార్తా విభాగం",
+    publishedAt: "1 hr ago",
+    readTime: "3 min read",
+    isBreaking: false,
+    views: 22400,
+    palette: ["#0c4a6e", "#0369a1", "#38bdf8"],
+    motif: "orbit",
+    paragraphs: [
+      "హైదరాబాద్ — తెలుగు రాష్ట్రాల్లోని ప్రధాన ఐటీ, బయోటెక్ మరియు పోర్ట్ కారిడార్లలో ఆధునిక పరిశోధనా కేంద్రాలు విస్తరిస్తున్నాయి.",
+      "స్టార్టప్‌లు మరియు పరిశోధనా సంస్థల సహకారంతో ప్రాంతీయ ఉపాధి అవకాశాలు మరింత మెరుగుపడనున్నాయి."
+    ],
+    comments: []
+  },
+  {
+    id: "art-gu-1",
+    category: "Business",
+    language: "Gujarati",
+    region: "West",
+    title: "ગિફ્ટ સિટી અને સૌરાષ્ટ્ર બંદરો પર નવી ફિનટેક અને સોલાર નિકાસ પહેલ",
+    deck: "ગુજરાતના આર્થિક કેન્દ્રોમાં આંતરરાષ્ટ્રીય વેપાર અને સ્વચ્છ ઊર્જામાં તેજી.",
+    author: "ધ વાર્તામંડલા ગુજરાતી ડેસ્ક",
+    role: "ગુજરાતી સમાચાર વિભાગ",
+    publishedAt: "2 hrs ago",
+    readTime: "3 min read",
+    isBreaking: false,
+    views: 21100,
+    palette: ["#7c2d12", "#c2410c", "#fb923c"],
+    motif: "city",
+    paragraphs: [
+      "અમદાવાદ — ગિફ્ટ સિટી ખાતે વૈશ્વિક નાણાકીય સેવાઓ અને કચ્છ-સૌરાષ્ટ્રમાં સૌર ઊર્જા ક્ષમતામાં નોંધપાત્ર વધારો નોંધાયો છે.",
+      "વેપાર નિષ્ણાતો અનુસાર, આ વિકાસથી ગુજરાતના લઘુ અને મધ્યમ ઉદ્યોગોને આંતરરાષ્ટ્રીય બજારોમાં સીધો લાભ મળશે."
+    ],
+    comments: []
+  },
+  {
+    id: "art-kn-1",
+    category: "Technology",
+    language: "Kannada",
+    region: "South",
+    title: "ಬೆಂಗಳೂರು ಮತ್ತು ಮೈಸೂರು ನಡುವೆ ಹೊಸ ಸೆಮಿಕಂಡಕ್ಟರ್ ಹಾಗೂ ಡೀಪ್-ಟೆಕ್ ಸಂಶೋಧನಾ ವಲಯ",
+    deck: "ಕರ್ನಾಟಕದ ತಂತ್ರಜ್ಞಾನ ಕ್ಷೇತ್ರದಲ್ಲಿ ಸ್ಥಳೀಯ ಭಾಷಾ AI ಮತ್ತು ಚಿಪ್ ವಿನ್ಯಾಸಕ್ಕೆ ಒತ್ತು.",
+    author: "ದಿ ವಾರ್ತಾಮಂಡಲ ಕನ್ನಡ ಡೆಸ್ಕ್",
+    role: "ಕನ್ನಡ ಸುದ್ದಿ ವಿಭಾಗ",
+    publishedAt: "2 hrs ago",
+    readTime: "3 min read",
+    isBreaking: false,
+    views: 20500,
+    palette: ["#1e1b4b", "#3730a3", "#a78bfa"],
+    motif: "grid",
+    paragraphs: [
+      "ಬೆಂಗಳೂರು — ರಾಜ್ಯದ ಪ್ರಮುಖ ಎಂಜಿನಿಯರಿಂಗ್ ಮತ್ತು ಸ್ಟಾರ್ಟಪ್ ಕೇಂದ್ರಗಳಲ್ಲಿ ಕಡಿಮೆ ವಿದ್ಯುತ್ ಬಳಕೆಯ AI ಚಿಪ್‌ಗಳ ಅಭಿವೃದ್ಧಿ ವೇಗ ಪಡೆದುಕೊಂಡಿದೆ.",
+      "ತಜ್ಞರ ಪ್ರಕಾರ, ಈ ತಂತ್ರಜ್ಞಾನದಿಂದ ಗ್ರಾಮೀಣ ಆರೋಗ್ಯ ಮತ್ತು ಶಿಕ್ಷಣ ಸೇವೆಗಳು ಇನ್ನಷ್ಟು ಸುಲಭವಾಗಲಿವೆ."
+    ],
+    comments: []
+  },
+  {
+    id: "art-ml-1",
+    category: "Science",
+    language: "Malayalam",
+    region: "South",
+    title: "കൊച്ചി സമുദ്ര ഗവേഷണ കേന്ദ്രത്തിൽ പുതിയ തീരദേശ കാലാവസ്ഥാ നിരീക്ഷണ സംവിധാനം",
+    deck: "കേരളത്തിലെ മത്സ്യത്തൊഴിലാളികൾക്കും തുറമുഖങ്ങൾക്കും തത്സമയ കാലാവസ്ഥാ മുന്നറിയിപ്പ്.",
+    author: "ദി വാർത്താമണ്ഡല മലയാളം ഡെസ്ക്",
+    role: "മലയാളം വാർത്താ വിഭാഗം",
+    publishedAt: "3 hrs ago",
+    readTime: "3 min read",
+    isBreaking: false,
+    views: 19200,
+    palette: ["#042f2e", "#115e59", "#2dd4bf"],
+    motif: "wave",
+    paragraphs: [
+      "കൊച്ചി — അറബിക്കടലിലെ കാലാവസ്ഥാ വ്യതിയാനങ്ങൾ കൃത്യമായി നിരീക്ഷിക്കാൻ ആധുനിക സമുദ്ര ഡാറ്റാ സംവിധാനം പ്രവർത്തനം ആരംഭിച്ചു.",
+      "ഇത് തീരദേശ സുരക്ഷയും തുറമുഖ പ്രവർത്തനങ്ങളുടെ കാര്യക്ഷമതയും വർധിപ്പിക്കുമെന്ന് ശാസ്ത്രജ്ഞർ അറിയിച്ചു."
+    ],
+    comments: []
+  },
+  {
+    id: "art-pa-1",
+    category: "India",
+    language: "Punjabi",
+    region: "North",
+    title: "ਚੰਡੀਗੜ੍ਹ ਅਤੇ ਪੰਜਾਬ ਵਿੱਚ ਖੇਤੀ-ਤਕਨਾਲੋਜੀ ਤੇ ਸੌਰ ਊਰਜਾ ਪ੍ਰੋਜੈਕਟਾਂ ਦਾ ਵਿਸਥਾਰ",
+    deck: "ਉੱਤਰੀ ਭਾਰਤ ਵਿੱਚ ਨੌਜਵਾਨ ਉੱਦਮੀਆਂ ਅਤੇ ਕਿਸਾਨਾਂ ਲਈ ਡਿਜੀਟਲ ਸੇਵਾਵਾਂ ਦੀ ਸ਼ੁਰੂਆਤ।",
+    author: "ਦ ਵਾਰਤਾਮੰਡਲਾ ਪੰਜਾਬੀ ਡੈਸਕ",
+    role: "ਪੰਜਾਬੀ ਖ਼ਬਰਾਂ ਵਿਭਾਗ",
+    publishedAt: "3 hrs ago",
+    readTime: "3 min read",
+    isBreaking: false,
+    views: 18600,
+    palette: ["#14532d", "#15803d", "#4ade80"],
+    motif: "grid",
+    paragraphs: [
+      "ਚੰਡੀਗੜ੍ਹ — ਖੇਤੀਬਾੜੀ ਵਿੱਚ ਪਾਣੀ ਦੀ ਬਚਤ ਅਤੇ ਸੌਰ ਪੰਪ ਪ੍ਰਣਾਲੀਆਂ ਨੂੰ ਉਤਸ਼ਾਹਿਤ ਕਰਨ ਲਈ ਨਵੇਂ ਤਕਨੀਕੀ ਕੇਂਦਰ ਖੋਲ੍ਹੇ ਜਾ ਰਹੇ ਹਨ।",
+      "ਮਾਹਰਾਂ ਅਨੁਸਾਰ, ਆਧੁਨਿਕ ਫ਼ਸਲ-ਨਿਗਰਾਨੀ ਸਾਧਨਾਂ ਨਾਲ ਕਿਸਾਨਾਂ ਦੀ ਆਮਦਨ ਵਿੱਚ ਵਾਧਾ ਹੋਵੇਗਾ।"
+    ],
+    comments: []
+  },
+  {
+    id: "art-ur-1",
+    category: "India",
+    language: "Urdu",
+    region: "All India",
+    title: "ملک بھر میں ڈیجیٹل تعلیم اور ہنر مندی کے نئے مراکز کا آغاز",
+    deck: "نوجوانوں کے لیے علاقائی زبانوں میں تکنیکی تربیت اور روزگار کے مواقع میں اضافہ۔",
+    author: "دی وارتا منڈلا اردو ڈیسک",
+    role: "اردو نیوز بیورو",
+    publishedAt: "4 hrs ago",
+    readTime: "3 min read",
+    isBreaking: false,
+    views: 17400,
+    palette: ["#18181b", "#27272a", "#38bdf8"],
+    motif: "city",
+    paragraphs: [
+      "نئی دہلی — ملک کی مختلف ریاستوں میں نوجوانوں کو ڈیجیٹل ہنر اور جدید ٹیکنالوجی کی تربیت فراہم کرنے کے لیے نئے مراکز قائم کیے جا رہے ہیں۔",
+      "ماہرین کا کہنا ہے کہ علاقائی زبانوں میں تعلیمی مواد کی دستیابی سے طلبہ کو براہ راست فائدہ پہنچے گا۔"
+    ],
+    comments: []
   }
 ];
 
-// Standard IAB + Editorial Ad Space Inventory (Localized for India in INR)
-window.AD_SLOTS = [
-  {
-    id: "leaderboard-top",
-    name: "Top Leaderboard Banner",
-    iabType: "IAB 970×90 / 728×90",
-    layout: "horizontal",
-    cpm: "₹240 CPM",
-    monthlyImpressions: "2.2M",
-    description: "High-visibility prime placement directly above the masthead across desktop and mobile web."
-  },
-  {
-    id: "mid-billboard",
-    name: "Front-Page Mid Billboard",
-    iabType: "IAB 970×120 Fluid",
-    layout: "horizontal",
-    cpm: "₹210 CPM",
-    monthlyImpressions: "1.6M",
-    description: "Full-column editorial break separating the Top Stories hero package from Latest Dispatches."
-  },
-  {
-    id: "sidebar-mpu",
-    name: "Sidebar Medium Rectangle",
-    iabType: "IAB 300×250 MPU",
-    layout: "vertical",
-    cpm: "₹180 CPM",
-    monthlyImpressions: "1.9M",
-    description: "Above-the-fold right-rail unit anchored next to top India stories and Most Read."
-  },
-  {
-    id: "sidebar-halfpage",
-    name: "Sticky Half-Page Skyscraper",
-    iabType: "IAB 300×600",
-    layout: "vertical",
-    cpm: "₹310 CPM",
-    monthlyImpressions: "1.1M",
-    description: "Sticky high-impact vertical showcase that stays visible as readers scroll through dispatches."
-  },
-  {
-    id: "native-infeed",
-    name: "In-Feed Native Sponsored Card",
-    iabType: "Native Grid Card",
-    layout: "vertical",
-    cpm: "₹250 CPM",
-    monthlyImpressions: "1.4M",
-    description: "ASCI-compliant Partner Story card integrated seamlessly inside the main news grid."
-  },
-  {
-    id: "in-article",
-    name: "In-Article Mid-Read Banner",
-    iabType: "IAB 680×120",
-    layout: "horizontal",
-    cpm: "₹340 CPM",
-    monthlyImpressions: "980K",
-    description: "High-attention unit embedded mid-story inside the distraction-free Article Reader."
-  },
-  {
-    id: "sticky-footer",
-    name: "Sticky Anchor Footer Bar",
-    iabType: "IAB 728×90 Anchor",
-    layout: "horizontal",
-    cpm: "₹150 CPM",
-    monthlyImpressions: "2.6M",
-    description: "Persistent, reader-dismissible bottom viewport banner ideal for pan-India reach campaigns."
-  }
-];
-
-// Default Indian Sponsor & House Campaigns
-window.DEFAULT_AD_CAMPAIGNS = {
-  "leaderboard-top": {
-    sponsor: "BharatCloud Infra",
-    badge: "ADVERTISEMENT",
-    headline: "Host DPDP-Compliant Cloud & AI Workloads Across Mumbai, Delhi & Hyderabad",
-    copy: "100% data residency in India with 99.995% SLA. Claim ₹25,000 in startup launch credits.",
-    cta: "Start Free Trial",
-    url: "#advertise",
-    color: "#1d4ed8",
-    theme: "dark",
-    imageUrl: "",
-    impressions: 24800,
-    clicks: 540
-  },
-  "mid-billboard": {
-    sponsor: "Artha Treasury Desk",
-    badge: "SPONSORED",
-    headline: "Smarter Corporate Treasury & G-Sec Liquidity for Indian CFOs",
-    copy: "Automate idle working capital sweeps into RBI T-Bills and AAA debt with instant T+0 liquidity.",
-    cta: "Explore Yields",
-    url: "#advertise",
-    color: "#0f766e",
-    theme: "accent",
-    imageUrl: "",
-    impressions: 18420,
-    clicks: 392
-  },
-  "sidebar-mpu": {
-    sponsor: "IndiMetrics Analytics",
-    badge: "ADVERTISEMENT",
-    headline: "Privacy-First Attribution Built for Indian D2C & Fintech Teams",
-    copy: "Track UPI, web, and app conversions accurately without third-party cookies.",
-    cta: "Book Demo",
-    url: "#advertise",
-    color: "#7c3aed",
-    theme: "editorial",
-    imageUrl: "",
-    impressions: 19650,
-    clicks: 348
-  },
-  "sidebar-halfpage": {
-    sponsor: "Vayu EV Commercial",
-    badge: "SPONSORED",
-    headline: "Electrify Your Last-Mile & Intercity Fleet Across 22 Indian Cities",
-    copy: "Turnkey fast-charging hubs, telematics dashboard, and 5-year battery warranty tailored for Indian fleet operators.",
-    cta: "Calculate Fleet ROI",
-    url: "#advertise",
-    color: "#ea580c",
-    theme: "dark",
-    imageUrl: "",
-    impressions: 14120,
-    clicks: 318
-  },
-  "native-infeed": {
-    sponsor: "SuryaGrid Industrial",
-    badge: "PARTNER STORY",
-    headline: "How Pune & Chennai Factories Are Slashing Power Bills 38% With Open-Access Solar",
-    copy: "Inside the captive renewable storage playbook helping mid-cap Indian manufacturers stay globally competitive.",
-    cta: "Read Case Study",
-    url: "#advertise",
-    color: "#b45309",
-    theme: "editorial",
-    imageUrl: "",
-    impressions: 15890,
-    clicks: 425
-  },
-  "in-article": {
-    sponsor: "The VartaMandala Studio",
-    badge: "SPONSORED",
-    headline: "Place Your Brand Inside High-Attention Indian Journalism",
-    copy: "Reach policy leaders, founders, and investors inside deep reads. Customize this slot live in Ad Studio.",
-    cta: "Customize Ad Slot",
-    url: "#advertise",
-    color: "#b91c1c",
-    theme: "accent",
-    imageUrl: "",
-    impressions: 11240,
-    clicks: 294
-  },
-  "sticky-footer": {
-    sponsor: "VartaMandala Ad Network",
-    badge: "ADVERTISEMENT",
-    headline: "Launch your pan-India display or native ad campaign in 30 seconds — starting ₹150 CPM.",
-    copy: "Self-serve IAB ad spaces with live preview, INR rate card, and click telemetry.",
-    cta: "Open Ad Studio",
-    url: "#advertise",
-    color: "#111827",
-    theme: "dark",
-    imageUrl: "",
-    impressions: 28900,
-    clicks: 512
-  }
-};
-
-
-// Indian Newspapers & Official Reference Directory
+// Indian Newspapers & Official Reference Directory (National + Regional Languages)
 window.INDIAN_NEWSPAPERS = [
   { name: "The Hindu", tag: "National · English", region: "South / All India", url: "https://www.thehindu.com/" },
   { name: "The Indian Express", tag: "National · English", region: "West / All India", url: "https://indianexpress.com/" },
   { name: "Times of India", tag: "National · English", region: "All India", url: "https://timesofindia.indiatimes.com/" },
   { name: "Hindustan Times", tag: "National · English", region: "North / All India", url: "https://www.hindustantimes.com/" },
-  { name: "Mint", tag: "Business & Markets", region: "All India", url: "https://www.livemint.com/" },
-  { name: "The Economic Times", tag: "Finance & Industry", region: "West / All India", url: "https://economictimes.indiatimes.com/" },
+  { name: "Mint", tag: "Business & Markets · English", region: "All India", url: "https://www.livemint.com/" },
+  { name: "The Economic Times", tag: "Finance & Industry · English", region: "West / All India", url: "https://economictimes.indiatimes.com/" },
   { name: "Dainik Bhaskar", tag: "हिंदी दैनिक · Hindi", region: "North & Central", url: "https://www.bhaskar.com/" },
   { name: "Amar Ujala", tag: "हिंदी दैनिक · Hindi", region: "North India", url: "https://www.amarujala.com/" },
   { name: "Navbharat Times", tag: "हिंदी समाचार · Hindi", region: "Delhi-NCR / Mumbai", url: "https://navbharattimes.indiatimes.com/" },
   { name: "BBC News हिंदी", tag: "Hindi World & India", region: "All India", url: "https://www.bbc.com/hindi" },
-  { name: "Deccan Herald", tag: "Regional · English", region: "South India", url: "https://www.deccanherald.com/" },
-  { name: "The Telegraph India", tag: "Regional · English", region: "East & Northeast", url: "https://www.telegraphindia.com/" },
-  { name: "The Tribune", tag: "Regional · English", region: "Punjab / Haryana / HP", url: "https://www.tribuneindia.com/" },
-  { name: "NDTV India", tag: "National Broadcast", region: "All India", url: "https://www.ndtv.com/" },
+  { name: "Anandabazar Patrika", tag: "বাংলা · Bengali", region: "West Bengal / East", url: "https://www.anandabazar.com/" },
+  { name: "Lokmat", tag: "मराठी · Marathi", region: "Maharashtra / Goa", url: "https://www.lokmat.com/" },
+  { name: "Daily Thanthi", tag: "தமிழ் · Tamil", region: "Tamil Nadu", url: "https://www.dailythanthi.com/" },
+  { name: "Eenadu", tag: "తెలుగు · Telugu", region: "AP & Telangana", url: "https://www.eenadu.net/" },
+  { name: "Gujarat Samachar", tag: "ગુજરાતી · Gujarati", region: "Gujarat", url: "https://www.gujaratsamachar.com/" },
+  { name: "Prajavani", tag: "ಕನ್ನಡ · Kannada", region: "Karnataka", url: "https://www.prajavani.net/" },
+  { name: "Malayala Manorama", tag: "മലയാളം · Malayalam", region: "Kerala", url: "https://www.manoramaonline.com/" },
+  { name: "Ajit Jalandhar", tag: "ਪੰਜਾਬੀ · Punjabi", region: "Punjab", url: "https://www.ajitjalandhar.com/" },
+  { name: "Sambad", tag: "ଓଡ଼ିଆ · Odia", region: "Odisha", url: "https://sambad.in/" },
+  { name: "Asomiya Pratidin", tag: "অসমীয়া · Assamese", region: "Assam & Northeast", url: "https://www.asomiyapratidin.in/" },
   { name: "Press Information Bureau (PIB)", tag: "Official Govt. Releases", region: "New Delhi", url: "https://pib.gov.in/" },
   { name: "PTI News", tag: "National Wire Agency", region: "All India", url: "https://www.ptinews.com/" }
 ];
