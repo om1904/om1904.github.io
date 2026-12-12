@@ -584,3 +584,166 @@ window.INDIAN_NEWSPAPERS = [
   { name: "Press Information Bureau (PIB)", tag: "Official Govt. Releases", region: "New Delhi", url: "https://pib.gov.in/" },
   { name: "PTI News", tag: "National Wire Agency", region: "All India", url: "https://www.ptinews.com/" }
 ];
+
+
+// Standard IAB + Editorial Ad Space Inventory (All-India INR Rate Card)
+window.AD_SLOTS = [
+  {
+    id: "leaderboard-top",
+    name: "Top Leaderboard Banner",
+    iabType: "IAB 970×90 / 728×90",
+    layout: "horizontal",
+    cpm: "₹240 CPM",
+    monthlyImpressions: "2.2M",
+    description: "High-visibility prime placement directly above the masthead across desktop and mobile web."
+  },
+  {
+    id: "mid-billboard",
+    name: "Front-Page Mid Billboard",
+    iabType: "IAB 970×120 Fluid",
+    layout: "horizontal",
+    cpm: "₹210 CPM",
+    monthlyImpressions: "1.6M",
+    description: "Full-column editorial break separating the Hero package from Latest Dispatches."
+  },
+  {
+    id: "sidebar-mpu",
+    name: "Sidebar Medium Rectangle",
+    iabType: "IAB 300×250 MPU",
+    layout: "vertical",
+    cpm: "₹180 CPM",
+    monthlyImpressions: "1.9M",
+    description: "Above-the-fold right-rail unit anchored next to Most Read."
+  },
+  {
+    id: "sidebar-halfpage",
+    name: "Sticky Half-Page Skyscraper",
+    iabType: "IAB 300×600",
+    layout: "vertical",
+    cpm: "₹310 CPM",
+    monthlyImpressions: "1.1M",
+    description: "Sticky vertical showcase that stays visible as readers scroll through dispatches."
+  },
+  {
+    id: "native-infeed",
+    name: "In-Feed Native Sponsored Card",
+    iabType: "Native Grid Card",
+    layout: "vertical",
+    cpm: "₹250 CPM",
+    monthlyImpressions: "1.4M",
+    description: "ASCI-compliant Partner Story card integrated inside the main news grid."
+  },
+  {
+    id: "in-article",
+    name: "In-Article Mid-Read Banner",
+    iabType: "IAB 680×120",
+    layout: "horizontal",
+    cpm: "₹340 CPM",
+    monthlyImpressions: "980K",
+    description: "High-attention unit embedded mid-story inside the Article Reader modal."
+  },
+  {
+    id: "sticky-footer",
+    name: "Sticky Anchor Footer Bar",
+    iabType: "IAB 728×90 Anchor",
+    layout: "horizontal",
+    cpm: "₹150 CPM",
+    monthlyImpressions: "2.6M",
+    description: "Persistent, reader-dismissible bottom viewport banner for pan-India reach."
+  }
+];
+
+// Default All-India Sponsor & House Campaigns
+window.DEFAULT_AD_CAMPAIGNS = {
+  "leaderboard-top": {
+    sponsor: "BharatCloud Infra",
+    badge: "ADVERTISEMENT",
+    headline: "Host DPDP-Compliant Cloud & AI Workloads Across Mumbai, Delhi & Hyderabad",
+    copy: "100% data residency in India with 99.995% SLA. Claim ₹25,000 in startup launch credits.",
+    cta: "Start Free Trial",
+    url: "#advertise",
+    color: "#1d4ed8",
+    theme: "dark",
+    imageUrl: "",
+    impressions: 24800,
+    clicks: 540
+  },
+  "mid-billboard": {
+    sponsor: "Artha Treasury Desk",
+    badge: "SPONSORED",
+    headline: "Smarter Corporate Treasury & G-Sec Liquidity for Indian CFOs",
+    copy: "Automate idle working capital sweeps into RBI T-Bills and AAA debt with instant T+0 liquidity.",
+    cta: "Explore Yields",
+    url: "#advertise",
+    color: "#0f766e",
+    theme: "accent",
+    imageUrl: "",
+    impressions: 18420,
+    clicks: 392
+  },
+  "sidebar-mpu": {
+    sponsor: "IndiMetrics Analytics",
+    badge: "ADVERTISEMENT",
+    headline: "Privacy-First Attribution Built for Indian D2C & Fintech Teams",
+    copy: "Track UPI, web, and app conversions accurately without third-party cookies.",
+    cta: "Book Demo",
+    url: "#advertise",
+    color: "#7c3aed",
+    theme: "editorial",
+    imageUrl: "",
+    impressions: 19650,
+    clicks: 348
+  },
+  "sidebar-halfpage": {
+    sponsor: "Vayu EV Commercial",
+    badge: "SPONSORED",
+    headline: "Electrify Your Last-Mile & Intercity Fleet Across 22 Indian Cities",
+    copy: "Turnkey fast-charging hubs, telematics dashboard, and 5-year battery warranty tailored for Indian fleet operators.",
+    cta: "Calculate Fleet ROI",
+    url: "#advertise",
+    color: "#ea580c",
+    theme: "dark",
+    imageUrl: "",
+    impressions: 14120,
+    clicks: 318
+  },
+  "native-infeed": {
+    sponsor: "SuryaGrid Industrial",
+    badge: "PARTNER STORY",
+    headline: "How Pune & Chennai Factories Are Slashing Power Bills 38% With Open-Access Solar",
+    copy: "Inside the captive renewable storage playbook helping mid-cap Indian manufacturers stay globally competitive.",
+    cta: "Read Case Study",
+    url: "#advertise",
+    color: "#b45309",
+    theme: "editorial",
+    imageUrl: "",
+    impressions: 15890,
+    clicks: 425
+  },
+  "in-article": {
+    sponsor: "The VartaMandala Studio",
+    badge: "SPONSORED",
+    headline: "Place Your Brand Inside All-India Multilingual Journalism",
+    copy: "Reach readers across 11 Indian languages inside deep reads. Customize this slot live in Ad Studio.",
+    cta: "Customize Ad Slot",
+    url: "#advertise",
+    color: "#b91c1c",
+    theme: "accent",
+    imageUrl: "",
+    impressions: 11240,
+    clicks: 294
+  },
+  "sticky-footer": {
+    sponsor: "VartaMandala Ad Network",
+    badge: "ADVERTISEMENT",
+    headline: "Advertise across All-India English, Hindi & Regional Editions — starting ₹150 CPM.",
+    copy: "Self-serve IAB ad spaces with live preview, INR rate card, and AdSense support.",
+    cta: "Open Ad Studio",
+    url: "#advertise",
+    color: "#111827",
+    theme: "dark",
+    imageUrl: "",
+    impressions: 28900,
+    clicks: 512
+  }
+};
