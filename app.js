@@ -5,7 +5,7 @@
 
   const STORAGE_KEYS = {
     ARTICLES: "vartamandala_articles_v2",
-    ADS: "vartamandala_ads_v2",
+    ADS: "vartamandala_ads_v3",
     SAVED: "vartamandala_saved_v1",
     THEME: "vartamandala_theme_v1"
   };
@@ -122,6 +122,7 @@
     renderSyncStatus();
     renderTrendingTopics();
     renderHero();
+    renderVoiceCarousel();
     renderFeed();
     renderOpinion();
     renderNewspaperDirectory();
@@ -427,8 +428,8 @@
       return;
     }
 
-    const pulse = document.getElementById("sync-pulse");
-    if (pulse && !silent) pulse.className = "sync-pulse syncing";
+    const statusLabel = document.getElementById("autosync-status-text");
+    if (statusLabel && !silent) statusLabel.textContent = "Refreshing wires...";
 
     try {
       const endpoint = forceRefresh ? "/api/news/refresh" : "/api/news";
@@ -480,12 +481,10 @@
   }
 
   function renderSyncStatus() {
-    const pulse = document.getElementById("sync-pulse");
     const text = document.getElementById("autosync-status-text");
-    if (!pulse || !text) return;
+    if (!text) return;
 
     if (state.syncMeta.mode === "live") {
-      pulse.className = "sync-pulse live";
       const timeStr = state.syncMeta.lastUpdated
         ? new Date(state.syncMeta.lastUpdated).toLocaleTimeString("en-IN", {
             timeZone: "Asia/Kolkata",
@@ -494,15 +493,13 @@
           })
         : "just now";
       const srcCount = state.syncMeta.activeSources?.length || 0;
-      text.textContent = `Auto-Sync LIVE (${srcCount} Google & Indian feeds) · Updated ${timeStr} IST`;
+      text.textContent = `Updated ${timeStr} IST · ${srcCount} India feeds`;
     } else if (state.syncMeta.mode === "connecting") {
-      pulse.className = "sync-pulse syncing";
-      text.textContent = "Syncing Google News India & independent feeds...";
+      text.textContent = "Updating India wire...";
     } else {
-      pulse.className = "sync-pulse";
       text.textContent = isHttpOrigin()
-        ? "Showing cached India edition · Click Sync Now to retry live RSS"
-        : 'Local Preview Mode · Run "node server.js" for automatic Google & Indian RSS updates';
+        ? "Cached India edition"
+        : 'Local preview · Run "node server.js" for live RSS';
     }
   }
 
@@ -535,27 +532,23 @@
 
   window.handleVisualFallback = function handleVisualFallback(img) {
     if (!img || !img.parentElement) return;
-    let palette = ["#0f172a", "#1e3a5f", "#f97316"];
-    try {
-      if (img.dataset.palette) palette = JSON.parse(img.dataset.palette);
-    } catch {
-      // use default
+    const parent = img.parentElement;
+    if (parent.classList.contains("card-left")) {
+      const title = img.alt || "";
+      const cat = img.dataset.cat || "India";
+      img.outerHTML = `<div class="card-left-plate"><span class="plate-kicker">${escapeHTML(cat)}</span><div class="plate-headline">${escapeHTML(title)}</div></div>`;
+      return;
     }
-    const motif = img.dataset.motif || "grid";
-    img.parentElement.innerHTML = window.createEditorialArt(palette, motif, img.alt || "");
+    if (parent.id === "reader-hero-visual") {
+      parent.classList.add("hidden");
+      return;
+    }
+    parent.remove();
   };
 
   function renderArticleVisual(art) {
-    const palette = Array.isArray(art.palette) ? art.palette : ["#0f172a", "#1e3a5f", "#f97316"];
-    const motif = art.motif || "grid";
-    const fallbackSvg = window.createEditorialArt(palette, motif, art.title);
-    if (!art.imageUrl) return fallbackSvg;
-    return `
-      <img src="${escapeHTML(art.imageUrl)}" alt="${escapeHTML(art.title)}" loading="lazy"
-        data-palette="${escapeHTML(JSON.stringify(palette))}"
-        data-motif="${escapeHTML(motif)}"
-        onerror="window.handleVisualFallback(this)" />
-    `;
+    if (!art.imageUrl) return "";
+    return `<img src="${escapeHTML(art.imageUrl)}" alt="${escapeHTML(art.title)}" loading="lazy" data-cat="${escapeHTML(art.category || "India")}" onerror="window.handleVisualFallback(this)" />`;
   }
 
   // ========================================================
@@ -614,62 +607,147 @@
     heroSection.classList.remove("hidden");
     filterBar.classList.add("hidden");
 
-    const lead = state.articles.find((a) => a.isHero) || state.articles[0];
+    const lead =
+      state.articles.find((a) => a.isHero && a.imageUrl) ||
+      state.articles.find((a) => a.imageUrl) ||
+      state.articles.find((a) => a.isHero) ||
+      state.articles[0];
     const secondaries = state.articles.filter((a) => a.id !== lead.id && a.isSecondaryHero).slice(0, 3);
 
     const leadSaved = state.savedIds.includes(lead.id);
+    const leadVisualHtml = lead.imageUrl ? `<div class="hero-visual">${renderArticleVisual(lead)}</div>` : "";
     document.getElementById("hero-lead-container").innerHTML = `
       <article class="hero-lead-card" data-article-id="${lead.id}">
-        <div class="hero-visual">
-          ${renderArticleVisual(lead)}
-        </div>
+        ${leadVisualHtml}
         <div class="story-kicker">
-          ${lead.isBreaking ? '<span class="live-pill">BREAKING</span>' : ""}
-          <span>${escapeHTML(lead.category)}</span>
-          ${lead.sourceName ? `<span class="source-tag">${escapeHTML(lead.sourceName)}</span>` : ""}
+          <span class="story-cat-label">${escapeHTML(lead.category)}</span>
+          ${lead.sourceName ? `<span>· ${escapeHTML(lead.sourceName)}</span>` : ""}
         </div>
         <h1>${escapeHTML(lead.title)}</h1>
         <p class="story-deck">${escapeHTML(lead.deck)}</p>
         <div class="story-meta">
-          <span>By <strong>${escapeHTML(lead.author)}</strong> · ${escapeHTML(lead.publishedAt)} · ${escapeHTML(lead.readTime)}</span>
-          <span class="meta-actions">
-            <span class="read-more-chip">${lead.category === "Hindi" ? "पूरी खबर →" : "Full Story →"}</span>
-            <button type="button" class="save-mini-btn ${leadSaved ? "saved" : ""}" data-save-id="${lead.id}">
-              ${leadSaved ? "Saved ✓" : "Save"}
-            </button>
-          </span>
+          <span>${escapeHTML(lead.author)} · ${escapeHTML(lead.publishedAt)}</span>
+          <button type="button" class="save-mini-btn ${leadSaved ? "saved" : ""}" data-save-id="${lead.id}">
+            ${leadSaved ? "Saved ✓" : "Save"}
+          </button>
         </div>
       </article>
     `;
 
     document.getElementById("hero-secondary-container").innerHTML = secondaries
-      .map((art, idx) => {
+      .map((art) => {
         const isSaved = state.savedIds.includes(art.id);
         const artLang = art.language || (art.category === "Hindi" ? "Hindi" : "English");
         return `
           <article class="secondary-card" data-article-id="${art.id}">
             <div class="story-kicker">
-              ${art.isBreaking ? '<span class="live-pill">TRENDING</span>' : '<span class="trend-rank-pill">TRENDING #' + (art.trendRank || idx + 1) + '</span>'}
-              <span>${escapeHTML(art.category)}</span>
-              ${artLang !== "English" ? `<span class="source-tag">${escapeHTML(artLang)}</span>` : ""}
-              ${art.region && art.region !== "All India" ? `<span class="source-tag">${escapeHTML(art.region)}</span>` : ""}
-              ${art.sourceName ? `<span class="source-tag">Ref: ${escapeHTML(art.sourceName)}</span>` : ""}
+              <span class="story-cat-label">${escapeHTML(art.category)}</span>
+              ${artLang !== "English" ? `<span>· ${escapeHTML(artLang)}</span>` : ""}
+              ${art.sourceName ? `<span>· ${escapeHTML(art.sourceName)}</span>` : ""}
             </div>
             <h3>${escapeHTML(art.title)}</h3>
             <p>${escapeHTML(art.deck)}</p>
             <div class="story-meta">
-              <span>${escapeHTML(art.author)} · ${escapeHTML(art.publishedAt)}</span>
-              <span class="meta-actions">
-                <span class="read-more-chip">${art.category === "Hindi" ? "पूरी खबर →" : "Full Story →"}</span>
-                <button type="button" class="save-mini-btn ${isSaved ? "saved" : ""}" data-save-id="${art.id}">
-                  ${isSaved ? "Saved ✓" : "Save"}
-                </button>
-              </span>
+              <span>${escapeHTML(art.publishedAt)}</span>
+              <button type="button" class="save-mini-btn ${isSaved ? "saved" : ""}" data-save-id="${art.id}">
+                ${isSaved ? "Saved ✓" : "Save"}
+              </button>
             </div>
           </article>
         `;
       })
       .join("");
+  }
+
+  function updateVoiceCarouselControls() {
+    const track = document.getElementById("voice-carousel-track");
+    const dotsWrap = document.getElementById("voice-carousel-dots");
+    const prevBtn = document.getElementById("voice-prev-btn");
+    const nextBtn = document.getElementById("voice-next-btn");
+    if (!track || !dotsWrap || !prevBtn || !nextBtn) return;
+
+    const cards = track.querySelectorAll(".story-card");
+    if (!cards.length) return;
+    const cardWidth = cards[0].offsetWidth + 20;
+    const activeIdx = Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / Math.max(1, cardWidth))));
+
+    dotsWrap.querySelectorAll(".dot").forEach((d, idx) => {
+      d.classList.toggle("active", idx === activeIdx);
+    });
+    prevBtn.classList.toggle("disabled", track.scrollLeft <= 8);
+    nextBtn.classList.toggle("disabled", track.scrollLeft + track.clientWidth >= track.scrollWidth - 8);
+  }
+
+  function renderVoiceCarousel() {
+    const section = document.getElementById("voice-carousel-section");
+    const track = document.getElementById("voice-carousel-track");
+    const dotsWrap = document.getElementById("voice-carousel-dots");
+    if (!section || !track || !dotsWrap) return;
+
+    const isDefaultFrontPage =
+      state.category === "All" &&
+      state.languageFilter === "All" &&
+      state.sourceFilter === "All" &&
+      state.regionFilter === "All" &&
+      !state.searchQuery.trim();
+
+    if (!isDefaultFrontPage) {
+      section.classList.add("hidden");
+      return;
+    }
+
+    const withPhotos = state.articles.filter((a) => a.imageUrl && !a.isHero);
+    const opinionsAndCulture = state.articles.filter((a) => (a.category === "Opinion" || a.category === "Culture") && !a.isHero);
+    const pool = [];
+    const seen = new Set();
+    [...withPhotos, ...opinionsAndCulture, ...state.articles].forEach((a) => {
+      if (!seen.has(a.id) && pool.length < 6) {
+        seen.add(a.id);
+        pool.push(a);
+      }
+    });
+
+    if (!pool.length) {
+      section.classList.add("hidden");
+      return;
+    }
+
+    section.classList.remove("hidden");
+    track.innerHTML = pool
+      .map((art) => {
+        const mediaHtml = art.imageUrl
+          ? `<img src="${escapeHTML(art.imageUrl)}" alt="${escapeHTML(art.title)}" loading="lazy" data-cat="${escapeHTML(art.category)}" onerror="window.handleVisualFallback(this)" />`
+          : `<div class="card-left-plate"><span class="plate-kicker">${escapeHTML(art.category)}</span><div class="plate-headline">${escapeHTML(art.title)}</div></div>`;
+
+        const subtitleRole = art.role && !art.role.includes("Reference") ? `<span>(${escapeHTML(art.role)})</span>` : "";
+        const sourceTag = art.sourceName ? `${escapeHTML(art.sourceName)}:` : "TVM Desk:";
+        const pubText = art.publishedAt === "Today" || !art.publishedAt ? new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : art.publishedAt;
+
+        return `
+          <article class="story-card" data-article-id="${art.id}">
+            <div class="card-left">
+              ${mediaHtml}
+              <h3 class="card-title">${escapeHTML(art.title)}</h3>
+              <p class="card-subtitle">${escapeHTML(art.author)} ${subtitleRole}</p>
+            </div>
+            <div class="card-right">
+              <div class="card-meta">
+                <span>${sourceTag}</span>
+                <span>Published on: ${escapeHTML(pubText)}</span>
+              </div>
+              <p class="card-excerpt">${escapeHTML(art.deck)}</p>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    dotsWrap.innerHTML = pool
+      .map((_, idx) => `<button type="button" class="dot ${idx === 0 ? "active" : ""}" data-slide-idx="${idx}" aria-label="Slide ${idx + 1}"></button>`)
+      .join("");
+
+    track.scrollLeft = 0;
+    updateVoiceCarouselControls();
   }
 
   function renderFeed() {
@@ -684,7 +762,11 @@
 
     if (isDefaultFrontPage) {
       const heroIds = new Set();
-      const lead = state.articles.find((a) => a.isHero) || state.articles[0];
+      const lead =
+        state.articles.find((a) => a.isHero && a.imageUrl) ||
+        state.articles.find((a) => a.imageUrl) ||
+        state.articles.find((a) => a.isHero) ||
+        state.articles[0];
       if (lead) heroIds.add(lead.id);
       state.articles.filter((a) => a.isSecondaryHero).slice(0, 3).forEach((a) => heroIds.add(a.id));
       list = list.filter((a) => !heroIds.has(a.id) && a.category !== "Opinion");
@@ -696,7 +778,7 @@
 
     if (list.length === 0) {
       grid.innerHTML = `
-        <div style="grid-column: 1 / -1; padding: 32px; text-align: center; border: 1px dashed var(--border); border-radius: 6px;">
+        <div style="grid-column: 1 / -1; padding: 32px; text-align: center; border: 1px solid var(--border); border-radius: 12px; background: var(--card-bg);">
           <p style="margin: 0 0 10px;">No dispatches matched your current filter.</p>
           <button type="button" class="btn btn-outline btn-sm" id="inline-reset-filter">Show All Stories</button>
         </div>
@@ -718,29 +800,23 @@
 
       const isSaved = state.savedIds.includes(art.id);
       const artLang = art.language || (art.category === "Hindi" ? "Hindi" : "English");
+      const visualBlock = art.imageUrl ? `<div class="card-visual">${renderArticleVisual(art)}</div>` : "";
       cells.push(`
         <article class="feed-card" data-article-id="${art.id}">
-          <div class="card-visual">
-            ${renderArticleVisual(art)}
-          </div>
+          ${visualBlock}
           <div class="feed-card-body">
             <div class="story-kicker">
-              ${art.isBreaking ? '<span class="live-pill">TRENDING</span>' : '<span class="trend-rank-pill">TRENDING #' + (art.trendRank || idx + 1) + '</span>'}
-              <span>${escapeHTML(art.category)}</span>
-              ${artLang !== "English" ? `<span class="source-tag">${escapeHTML(artLang)}</span>` : ""}
-              ${art.region && art.region !== "All India" ? `<span class="source-tag">${escapeHTML(art.region)}</span>` : ""}
-              ${art.sourceName ? `<span class="source-tag">Ref: ${escapeHTML(art.sourceName)}</span>` : ""}
+              <span class="story-cat-label">${escapeHTML(art.category)}</span>
+              ${artLang !== "English" ? `<span>· ${escapeHTML(artLang)}</span>` : ""}
+              ${art.sourceName ? `<span>· ${escapeHTML(art.sourceName)}</span>` : ""}
             </div>
             <h3>${escapeHTML(art.title)}</h3>
             <p>${escapeHTML(art.deck)}</p>
             <div class="story-meta">
               <span>${escapeHTML(art.author)} · ${escapeHTML(art.publishedAt)}</span>
-              <span class="meta-actions">
-                <span class="read-more-chip">${art.category === "Hindi" ? "पूरी खबर →" : "Full Story →"}</span>
-                <button type="button" class="save-mini-btn ${isSaved ? "saved" : ""}" data-save-id="${art.id}">
-                  ${isSaved ? "Saved ✓" : "Save"}
-                </button>
-              </span>
+              <button type="button" class="save-mini-btn ${isSaved ? "saved" : ""}" data-save-id="${art.id}">
+                ${isSaved ? "Saved ✓" : "Save"}
+              </button>
             </div>
           </div>
         </article>
@@ -859,7 +935,15 @@
     if (metaEl) {
       metaEl.innerHTML = `By <strong>${escapeHTML(art.author || "The VartaMandala Desk")}</strong> (${escapeHTML(art.role || "Staff Bureau")}) · ${escapeHTML(art.publishedAt || "Today")} · ${escapeHTML(art.readTime || "3 min read")}`;
     }
-    if (visualEl) visualEl.innerHTML = renderArticleVisual(art);
+    if (visualEl) {
+      if (art.imageUrl) {
+        visualEl.classList.remove("hidden");
+        visualEl.innerHTML = renderArticleVisual(art);
+      } else {
+        visualEl.classList.add("hidden");
+        visualEl.innerHTML = "";
+      }
+    }
 
     const paragraphs = ensureFullArticleParagraphs(art);
     const splitIdx = Math.max(1, Math.ceil(paragraphs.length / 2));
@@ -985,22 +1069,13 @@
   // ========================================================
   function buildAdMarkup(slotSpec, campaign) {
     const isHorizontal = slotSpec.layout === "horizontal";
-    const themeClass = `ad-theme-${campaign.theme || "dark"}`;
-    const inlineBg =
-      campaign.theme === "accent"
-        ? `style="background: linear-gradient(135deg, ${escapeHTML(campaign.color)} 0%, #0f172a 135%);"`
-        : "";
-
-    const artThumb = campaign.imageUrl
-      ? `<img src="${escapeHTML(campaign.imageUrl)}" alt="${escapeHTML(campaign.sponsor)}" />`
-      : window.createEditorialArt([campaign.color || "#1d4ed8", "#0f172a", "#93c5fd"], "orbit", campaign.sponsor);
 
     if (isHorizontal) {
       return `
-        <div class="ad-creative ad-layout-horizontal ${themeClass}" ${inlineBg}>
+        <div class="ad-creative ad-layout-horizontal">
           <span class="ad-label-pill">${escapeHTML(campaign.badge || "ADVERTISEMENT")}</span>
           <div class="ad-h-left">
-            <div class="ad-thumb">${artThumb}</div>
+            <div class="ad-thumb-monogram" aria-hidden="true">TVM</div>
             <div class="ad-text-group">
               <div class="ad-sponsor-name">${escapeHTML(campaign.sponsor)}</div>
               <div class="ad-headline">${escapeHTML(campaign.headline)}</div>
@@ -1013,9 +1088,8 @@
     }
 
     return `
-      <div class="ad-creative ad-layout-vertical ${themeClass}" ${inlineBg}>
+      <div class="ad-creative ad-layout-vertical">
         <span class="ad-label-pill">${escapeHTML(campaign.badge || "SPONSORED")}</span>
-        <div class="ad-v-media">${artThumb}</div>
         <div class="ad-v-body">
           <div class="ad-sponsor-name">${escapeHTML(campaign.sponsor)}</div>
           <div class="ad-headline">${escapeHTML(campaign.headline)}</div>
@@ -1090,9 +1164,12 @@
     document.getElementById("search-input").value = "";
     document.getElementById("clear-search-btn").classList.add("hidden");
     document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b.dataset.category === "All"));
-    document.querySelectorAll("#language-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b.dataset.lang === "All"));
-    document.querySelectorAll("#source-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b.dataset.source === "All"));
-    document.querySelectorAll("#region-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b.dataset.region === "All"));
+    const langSel = document.getElementById("language-filter-select");
+    const regSel = document.getElementById("region-filter-select");
+    const srcSel = document.getElementById("source-filter-select");
+    if (langSel) langSel.value = "All";
+    if (regSel) regSel.value = "All";
+    if (srcSel) srcSel.value = "All";
     renderAll();
   }
 
@@ -1175,31 +1252,63 @@
         }
       }
     });
-    document.getElementById("source-filter-pills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".source-pill");
-      if (!btn) return;
-      state.sourceFilter = btn.dataset.source;
-      document.querySelectorAll("#source-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b === btn));
-      renderAll();
-    });
-    const langPills = document.getElementById("language-filter-pills");
-    if (langPills) {
-      langPills.addEventListener("click", (e) => {
-        const btn = e.target.closest(".source-pill");
-        if (!btn) return;
-        state.languageFilter = btn.dataset.lang;
-        document.querySelectorAll("#language-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b === btn));
+    const langSel = document.getElementById("language-filter-select");
+    if (langSel) {
+      langSel.addEventListener("change", (e) => {
+        state.languageFilter = e.target.value;
         renderAll();
       });
     }
-    const regionPills = document.getElementById("region-filter-pills");
-    if (regionPills) {
-      regionPills.addEventListener("click", (e) => {
-        const btn = e.target.closest(".source-pill");
-        if (!btn) return;
-        state.regionFilter = btn.dataset.region;
-        document.querySelectorAll("#region-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b === btn));
+    const regionSel = document.getElementById("region-filter-select");
+    if (regionSel) {
+      regionSel.addEventListener("change", (e) => {
+        state.regionFilter = e.target.value;
         renderAll();
+      });
+    }
+    const sourceSel = document.getElementById("source-filter-select");
+    if (sourceSel) {
+      sourceSel.addEventListener("change", (e) => {
+        state.sourceFilter = e.target.value;
+        renderAll();
+      });
+    }
+
+    // Voice of Conscience carousel controls
+    const voiceTrack = document.getElementById("voice-carousel-track");
+    const voicePrev = document.getElementById("voice-prev-btn");
+    const voiceNext = document.getElementById("voice-next-btn");
+    const voiceDots = document.getElementById("voice-carousel-dots");
+    const voiceTrigger = document.getElementById("voice-section-trigger");
+
+    if (voiceTrigger) {
+      voiceTrigger.addEventListener("click", () => {
+        state.category = "Opinion";
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b.dataset.category === "Opinion"));
+        renderAll();
+      });
+    }
+    if (voiceTrack && voicePrev && voiceNext) {
+      voicePrev.addEventListener("click", () => {
+        const step = (voiceTrack.querySelector(".story-card")?.offsetWidth || 640) + 20;
+        voiceTrack.scrollBy({ left: -step, behavior: "smooth" });
+      });
+      voiceNext.addEventListener("click", () => {
+        const step = (voiceTrack.querySelector(".story-card")?.offsetWidth || 640) + 20;
+        voiceTrack.scrollBy({ left: step, behavior: "smooth" });
+      });
+      voiceTrack.addEventListener("scroll", () => {
+        clearTimeout(voiceTrack._st);
+        voiceTrack._st = setTimeout(updateVoiceCarouselControls, 60);
+      });
+    }
+    if (voiceTrack && voiceDots) {
+      voiceDots.addEventListener("click", (e) => {
+        const dot = e.target.closest(".dot");
+        if (!dot) return;
+        const idx = Number(dot.dataset.slideIdx || 0);
+        const step = (voiceTrack.querySelector(".story-card")?.offsetWidth || 640) + 20;
+        voiceTrack.scrollTo({ left: idx * step, behavior: "smooth" });
       });
     }
     document.getElementById("trending-topics-list").addEventListener("click", (e) => {
