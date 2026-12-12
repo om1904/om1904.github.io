@@ -1,70 +1,6 @@
-// Editorial Art Generator (zero external image dependencies, crisp SVG illustrations)
-window.createEditorialArt = function createEditorialArt(palette, motif, title) {
-  const [c1, c2, c3] = palette;
-  const safeTitle = (title || "").replace(/[<>&"]/g, "");
-  const motifs = {
-    grid: `
-      <g opacity="0.24" stroke="${c3}" stroke-width="1.2">
-        <line x1="0" y1="60" x2="640" y2="60"/><line x1="0" y1="120" x2="640" y2="120"/>
-        <line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="240" x2="640" y2="240"/>
-        <line x1="0" y1="300" x2="640" y2="300"/>
-        <line x1="120" y1="0" x2="120" y2="360"/><line x1="240" y1="0" x2="240" y2="360"/>
-        <line x1="360" y1="0" x2="360" y2="360"/><line x1="480" y1="0" x2="480" y2="360"/>
-      </g>
-      <path d="M40 280 L160 220 L260 245 L390 135 L500 165 L600 80" fill="none" stroke="${c3}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="390" cy="135" r="8" fill="#ffffff"/>
-      <circle cx="600" cy="80" r="10" fill="${c3}"/>
-    `,
-    globe: `
-      <circle cx="320" cy="180" r="120" fill="none" stroke="${c3}" stroke-width="2.5" opacity="0.7"/>
-      <ellipse cx="320" cy="180" rx="58" ry="120" fill="none" stroke="${c3}" stroke-width="2" opacity="0.55"/>
-      <line x1="200" y1="180" x2="440" y2="180" stroke="${c3}" stroke-width="2" opacity="0.55"/>
-      <path d="M218 125 Q320 155 422 125" fill="none" stroke="${c3}" stroke-width="2" opacity="0.5"/>
-      <path d="M218 235 Q320 205 422 235" fill="none" stroke="${c3}" stroke-width="2" opacity="0.5"/>
-      <circle cx="378" cy="140" r="7" fill="#ffffff"/>
-      <circle cx="268" cy="212" r="6" fill="${c3}"/>
-    `,
-    city: `
-      <g fill="${c3}" opacity="0.32">
-        <rect x="60" y="160" width="54" height="200"/><rect x="128" y="110" width="66" height="250"/>
-        <rect x="208" y="185" width="48" height="175"/><rect x="272" y="75" width="84" height="285"/>
-        <rect x="372" y="135" width="64" height="225"/><rect x="452" y="95" width="76" height="265"/>
-        <rect x="542" y="170" width="52" height="190"/>
-      </g>
-      <circle cx="515" cy="70" r="32" fill="${c3}" opacity="0.75"/>
-    `,
-    orbit: `
-      <circle cx="320" cy="180" r="42" fill="${c3}" opacity="0.9"/>
-      <ellipse cx="320" cy="180" rx="185" ry="62" transform="rotate(-18 320 180)" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.65"/>
-      <ellipse cx="320" cy="180" rx="150" ry="48" transform="rotate(24 320 180)" fill="none" stroke="${c3}" stroke-width="2" opacity="0.75"/>
-      <circle cx="482" cy="134" r="9" fill="#ffffff"/>
-    `,
-    wave: `
-      <path d="M0 240 Q160 150 320 220 T640 190 L640 360 L0 360 Z" fill="${c3}" opacity="0.35"/>
-      <path d="M0 270 Q180 200 340 265 T640 230 L640 360 L0 360 Z" fill="${c3}" opacity="0.55"/>
-      <circle cx="150" cy="110" r="38" fill="#ffffff" opacity="0.2"/>
-    `,
-    stadium: `
-      <ellipse cx="320" cy="215" rx="220" ry="95" fill="none" stroke="${c3}" stroke-width="4" opacity="0.7"/>
-      <ellipse cx="320" cy="215" rx="155" ry="62" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.55"/>
-      <line x1="320" y1="120" x2="320" y2="310" stroke="#ffffff" stroke-width="2" opacity="0.4"/>
-      <circle cx="320" cy="215" r="24" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.55"/>
-    `
-  };
-
-  const uid = "g" + Math.random().toString(36).slice(2, 8);
-  return `
-    <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${safeTitle}">
-      <defs>
-        <linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${c1}" />
-          <stop offset="100%" stop-color="${c2}" />
-        </linearGradient>
-      </defs>
-      <rect width="640" height="360" fill="url(#${uid})" />
-      ${motifs[motif] || motifs.grid}
-    </svg>
-  `;
+// Editorial Art Placeholder (plain minimal fallback, no decorative graphics)
+window.createEditorialArt = function createEditorialArt() {
+  return "";
 };
 
 window.INITIAL_ARTICLES = [
@@ -656,53 +592,53 @@ window.AD_SLOTS = [
 // Default All-India Sponsor & House Campaigns
 window.DEFAULT_AD_CAMPAIGNS = {
   "leaderboard-top": {
-    sponsor: "BharatCloud Infra",
+    sponsor: "TVM Partner Desk",
     badge: "ADVERTISEMENT",
-    headline: "Host DPDP-Compliant Cloud & AI Workloads Across Mumbai, Delhi & Hyderabad",
-    copy: "100% data residency in India with 99.995% SLA. Claim ₹25,000 in startup launch credits.",
-    cta: "Start Free Trial",
+    headline: "Reach Readers Across India in English, Hindi & 9 Regional Editions",
+    copy: "Reserve high-visibility front-page display & Google AdSense inventory on The VartaMandala.",
+    cta: "Advertise With Us",
     url: "#advertise",
-    color: "#1d4ed8",
-    theme: "dark",
+    color: "#111111",
+    theme: "editorial",
     imageUrl: "",
     impressions: 24800,
     clicks: 540
   },
   "mid-billboard": {
-    sponsor: "Artha Treasury Desk",
+    sponsor: "Artha Business Wire",
     badge: "SPONSORED",
-    headline: "Smarter Corporate Treasury & G-Sec Liquidity for Indian CFOs",
-    copy: "Automate idle working capital sweeps into RBI T-Bills and AAA debt with instant T+0 liquidity.",
-    cta: "Explore Yields",
+    headline: "Corporate Treasury, Markets & Policy Coverage Across India",
+    copy: "Connect with business decision-makers in Mumbai, Delhi NCR, Bengaluru, and Chennai.",
+    cta: "Book Placement",
     url: "#advertise",
-    color: "#0f766e",
-    theme: "accent",
+    color: "#111111",
+    theme: "editorial",
     imageUrl: "",
     impressions: 18420,
     clicks: 392
   },
   "sidebar-mpu": {
-    sponsor: "IndiMetrics Analytics",
+    sponsor: "IndiMetrics Insights",
     badge: "ADVERTISEMENT",
-    headline: "Privacy-First Attribution Built for Indian D2C & Fintech Teams",
-    copy: "Track UPI, web, and app conversions accurately without third-party cookies.",
-    cta: "Book Demo",
+    headline: "Clean Analytics for Indian Digital Publishers & Brands",
+    copy: "Measure audience reach transparently without intrusive trackers.",
+    cta: "Learn More",
     url: "#advertise",
-    color: "#7c3aed",
+    color: "#111111",
     theme: "editorial",
     imageUrl: "",
     impressions: 19650,
     clicks: 348
   },
   "sidebar-halfpage": {
-    sponsor: "Vayu EV Commercial",
+    sponsor: "Vayu Mobility India",
     badge: "SPONSORED",
-    headline: "Electrify Your Last-Mile & Intercity Fleet Across 22 Indian Cities",
-    copy: "Turnkey fast-charging hubs, telematics dashboard, and 5-year battery warranty tailored for Indian fleet operators.",
-    cta: "Calculate Fleet ROI",
+    headline: "Commercial EV Fleets & Charging Hubs Across 22 Indian Cities",
+    copy: "Intercity logistics electrification built for Indian highways and fleet operators.",
+    cta: "View Details",
     url: "#advertise",
-    color: "#ea580c",
-    theme: "dark",
+    color: "#111111",
+    theme: "editorial",
     imageUrl: "",
     impressions: 14120,
     clicks: 318
@@ -710,38 +646,38 @@ window.DEFAULT_AD_CAMPAIGNS = {
   "native-infeed": {
     sponsor: "SuryaGrid Industrial",
     badge: "PARTNER STORY",
-    headline: "How Pune & Chennai Factories Are Slashing Power Bills 38% With Open-Access Solar",
-    copy: "Inside the captive renewable storage playbook helping mid-cap Indian manufacturers stay globally competitive.",
-    cta: "Read Case Study",
+    headline: "How Pune & Chennai Plants Are Cutting Power Costs With Open-Access Solar",
+    copy: "Industrial renewable procurement case study across Indian manufacturing corridors.",
+    cta: "Read More",
     url: "#advertise",
-    color: "#b45309",
+    color: "#111111",
     theme: "editorial",
     imageUrl: "",
     impressions: 15890,
     clicks: 425
   },
   "in-article": {
-    sponsor: "The VartaMandala Partner Desk",
-    badge: "SPONSORED",
+    sponsor: "The VartaMandala (TVM)",
+    badge: "ADVERTISEMENT",
     headline: "Place Your Brand Inside All-India Multilingual Journalism",
-    copy: "Reach readers across 11 Indian languages inside deep reads. Reserve this placement via Contact Us.",
+    copy: "Reserve in-article reader placements via Contact Us.",
     cta: "Advertise With Us",
     url: "#advertise",
-    color: "#b91c1c",
-    theme: "accent",
+    color: "#111111",
+    theme: "editorial",
     imageUrl: "",
     impressions: 11240,
     clicks: 294
   },
   "sticky-footer": {
-    sponsor: "The VartaMandala",
+    sponsor: "The VartaMandala (TVM)",
     badge: "ADVERTISEMENT",
-    headline: "Advertise across All-India English, Hindi & Regional Editions.",
-    copy: "High-visibility IAB ad spaces & Google AdSense placements across India.",
+    headline: "Advertise across All-India English, Hindi & Regional Editions",
+    copy: "IAB display placements & Google AdSense verified inventory.",
     cta: "Book Ad Space",
     url: "#advertise",
-    color: "#111827",
-    theme: "dark",
+    color: "#111111",
+    theme: "editorial",
     imageUrl: "",
     impressions: 28900,
     clicks: 512
