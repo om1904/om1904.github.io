@@ -1,8 +1,8 @@
-# The VartaMandala (द वार्तामंडला) — Automated All-India News & Ad Space Platform
+# The VartaMandala (द वार्तामंडला) — All-India Multilingual News Platform
 
-An editorial-grade All-India bilingual (**English + हिंदी न्यूज़**) news website with **live automatic news updates**, **All-India live weather**, **Indian newspaper references**, **7 IAB & native advertising spaces**, and an interactive **Ad Studio**.
+An ad-free, fast All-India bilingual & regional-language news website covering **English, Hindi (हिंदी), Bengali (বাংলা), Marathi (मराठी), Tamil (தமிழ்), Telugu (తెలుగు), Gujarati (ગુજરાતી), Kannada (ಕನ್ನಡ), Malayalam (മലയാളം), Punjabi (ਪੰਜਾਬੀ), and Urdu (اردو)**—with **All-India live weather**, **regional filters**, and an **Indian Newspapers & Official References directory**.
 
-## Live Root URL (AdSense & Search Console Ready)
+## Live Root URL
 - `https://om1904.github.io/`
 
 ## Run Locally (Full Node Auto-Sync Server)
