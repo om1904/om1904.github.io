@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <meta name="google-adsense-account" content="ca-pub-8061351759185876" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8061351759185876"
      crossorigin="anonymous"></script>
@@ -61,9 +61,6 @@
         </button>
         <button type="button" class="util-btn" id="open-saved-btn">
           Saved (<span id="saved-count">0</span>)
-        </button>
-        <button type="button" class="util-btn" id="open-publish-btn">
-          + Submit Story
         </button>
         <button type="button" class="util-btn" id="open-contact-top">
           Contact Us
@@ -338,7 +335,6 @@
       <div>
         <h5>Newsroom &amp; Policies</h5>
         <ul class="footer-links">
-          <li><button type="button" id="footer-open-publish">Submit a Dispatch</button></li>
           <li><button type="button" id="footer-open-contact">Contact Us</button></li>
           <li><button type="button" id="footer-open-about" data-policy="about">About Us</button></li>
           <li><button type="button" id="footer-open-privacy" data-policy="privacy">Privacy Policy</button></li>
@@ -516,79 +512,6 @@
     </div>
   </div>
 
-  <!-- PUBLISH NEWS STORY MODAL -->
-  <div id="publish-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="publish-heading">
-    <div class="modal-sheet modal-compact">
-      <div class="modal-topbar">
-        <h2 id="publish-heading" class="studio-title">Newsroom: Submit a Dispatch</h2>
-        <button type="button" class="modal-close" data-close-modal="publish-modal" aria-label="Close">&times;</button>
-      </div>
-      <form id="publish-story-form" class="studio-form">
-        <div class="form-grid-2">
-          <div class="form-row">
-            <label for="pub-category">Section</label>
-            <select id="pub-category">
-              <option value="India">India</option>
-              <option value="Hindi">हिंदी न्यूज़ (Hindi)</option>
-              <option value="World">World</option>
-              <option value="Politics">Politics</option>
-              <option value="Business">Business</option>
-              <option value="Technology">Technology</option>
-              <option value="Science">Science</option>
-              <option value="Sports">Cricket &amp; Sports</option>
-              <option value="Culture">Culture</option>
-              <option value="Opinion">Opinion</option>
-            </select>
-          </div>
-          <div class="form-row">
-            <label for="pub-language">Language</label>
-            <select id="pub-language">
-              <option value="English">English</option>
-              <option value="Hindi">हिंदी (Hindi)</option>
-              <option value="Bengali">বাংলা (Bengali)</option>
-              <option value="Marathi">मराठी (Marathi)</option>
-              <option value="Tamil">தமிழ் (Tamil)</option>
-              <option value="Telugu">తెలుగు (Telugu)</option>
-              <option value="Gujarati">ગુજરાતી (Gujarati)</option>
-              <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
-              <option value="Malayalam">മലയാളം (Malayalam)</option>
-              <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
-              <option value="Urdu">اردو (Urdu)</option>
-            </select>
-          </div>
-          <div class="form-row">
-            <label for="pub-author">Byline / Reporter</label>
-            <input type="text" id="pub-author" placeholder="e.g. Aarav Sharma" required />
-          </div>
-        </div>
-        <div class="form-row">
-          <label for="pub-title">Headline</label>
-          <input type="text" id="pub-title" placeholder="Clear, factual headline..." required />
-        </div>
-        <div class="form-row">
-          <label for="pub-deck">Subheadline / Deck</label>
-          <input type="text" id="pub-deck" placeholder="One-sentence summary of the story..." required />
-        </div>
-        <div class="form-row">
-          <label for="pub-body">Article Body</label>
-          <textarea id="pub-body" rows="5" placeholder="Write the full dispatch paragraphs..." required></textarea>
-        </div>
-        <div class="form-row checkbox-row">
-          <label>
-            <input type="checkbox" id="pub-breaking" />
-            Flag as Breaking Live Wire Story
-          </label>
-        </div>
-        <div class="studio-form-actions">
-          <button type="submit" class="btn btn-primary">Publish to News Feed</button>
-        </div>
-        <p style="margin:6px 0 0; font-size:12px; color:var(--ink-muted);">
-          Publishes immediately to the top of <strong>Latest Dispatches</strong> and the chosen section (plus <strong>Live Wire</strong> if Breaking). Saved in your browser on GitHub Pages, or saved to the server when running <code>node server.js</code>.
-        </p>
-      </form>
-    </div>
-  </div>
-
   <!-- SAVED STORIES DRAWER MODAL -->
   <div id="saved-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="saved-heading">
     <div class="modal-sheet modal-compact">
@@ -655,7 +578,7 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="data.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
