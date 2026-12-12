@@ -31,7 +31,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <!-- Google AdSense: paste your ca-pub snippet below once approved -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
 </head>
 <body>
   <!-- TOP UTILITY BAR -->
@@ -49,10 +51,17 @@
         </span>
       </div>
       <div class="utility-right">
+        <button type="button" class="util-btn" id="toggle-xray-btn" title="Highlight all IAB ad spaces, dimensions &amp; rates">
+          <span class="dot-indicator"></span>
+          Ad Slots: <strong id="xray-state-label">Live</strong>
+        </button>
+        <button type="button" class="util-btn util-btn-accent" id="open-ad-studio-top">
+          Advertise / Ad Studio
+        </button>
         <button type="button" class="util-btn" id="open-saved-btn">
           Saved (<span id="saved-count">0</span>)
         </button>
-        <button type="button" class="util-btn util-btn-accent" id="open-publish-btn">
+        <button type="button" class="util-btn" id="open-publish-btn">
           + Submit Story
         </button>
         <button type="button" class="util-btn icon-btn" id="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle Light/Dark theme">
@@ -61,6 +70,13 @@
       </div>
     </div>
   </div>
+
+  <!-- TOP LEADERBOARD AD SPACE (970x90 / 728x90) -->
+  <section class="ad-leaderboard-wrap" aria-label="Top Leaderboard Advertisement">
+    <div class="container">
+      <div class="ad-slot ad-slot-leaderboard" data-slot-id="leaderboard-top"></div>
+    </div>
+  </section>
 
   <!-- MASTHEAD -->
   <header class="masthead">
@@ -106,6 +122,9 @@
           <li><button type="button" class="cat-btn" data-category="Culture">Culture</button></li>
           <li><button type="button" class="cat-btn" data-category="Opinion">Opinion</button></li>
         </ul>
+        <div class="nav-cta">
+          <button type="button" class="nav-ad-link" id="open-media-kit-nav">Media Kit &amp; Rates →</button>
+        </div>
       </div>
     </nav>
   </header>
@@ -197,8 +216,13 @@
         <div id="hero-secondary-container" class="hero-secondary"></div>
       </section>
 
+      <!-- MID-PAGE BILLBOARD / SPONSORED BANNER -->
+      <section class="mid-ad-band" aria-label="Featured Sponsor Banner">
+        <div class="ad-slot ad-slot-billboard" data-slot-id="mid-billboard"></div>
+      </section>
+
       <!-- LATEST DISPATCHES -->
-      <section class="feed-section" style="margin-top:24px;" aria-label="Latest News">
+      <section class="feed-section" aria-label="Latest News">
         <div class="section-header">
           <h2 class="section-title" id="feed-section-title">Latest Dispatches</h2>
           <span class="section-meta" id="article-count-label"></span>
@@ -234,8 +258,13 @@
       </section>
     </div>
 
-    <!-- RIGHT RAIL: TRENDING + NEWSLETTER -->
-    <aside class="sidebar-column" aria-label="Sidebar">
+    <!-- RIGHT RAIL: ADS + TRENDING + NEWSLETTER -->
+    <aside class="sidebar-column" aria-label="Sidebar and Advertising">
+      <!-- SIDEBAR AD 1: MEDIUM RECTANGLE (300x250) -->
+      <div class="sidebar-block">
+        <div class="ad-slot ad-slot-mpu" data-slot-id="sidebar-mpu"></div>
+      </div>
+
       <!-- TRENDING NOW -->
       <section class="sidebar-block trending-box">
         <div class="sidebar-header">
@@ -244,6 +273,22 @@
         </div>
         <ol id="trending-list" class="trending-list"></ol>
       </section>
+
+      <!-- ADVERTISER CALLOUT CARD -->
+      <section class="sidebar-block media-kit-callout">
+        <span class="callout-eyebrow">COMMERCIAL PARTNERSHIPS · ALL INDIA</span>
+        <h4>Reach Pan-India Multilingual Readers</h4>
+        <p>Launch display banners, native stories, or AdSense units across all 11 Indian language editions.</p>
+        <div class="callout-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="sidebar-open-studio">Launch Ad Studio</button>
+          <button type="button" class="btn btn-outline btn-sm" id="sidebar-toggle-xray">Inspect Ad Slots</button>
+        </div>
+      </section>
+
+      <!-- SIDEBAR AD 2: HALF PAGE / SKYSCRAPER (300x600) -->
+      <div class="sidebar-block sticky-sidebar-ad">
+        <div class="ad-slot ad-slot-halfpage" data-slot-id="sidebar-halfpage"></div>
+      </div>
 
       <!-- NEWSLETTER SIGNUP -->
       <section class="sidebar-block newsletter-box">
@@ -276,8 +321,11 @@
         </ul>
       </div>
       <div>
-        <h5>All-India Wire</h5>
+        <h5>Advertising &amp; Wire</h5>
         <ul class="footer-links">
+          <li><button type="button" id="footer-open-studio">Self-Serve Ad Studio</button></li>
+          <li><button type="button" id="footer-open-mediakit">IAB Specs &amp; INR Rate Card</button></li>
+          <li><button type="button" id="footer-toggle-xray">Toggle Slot Blueprint</button></li>
           <li><a href="#newspaper-directory">Indian Newspapers</a></li>
           <li><a href="#all-india-weather-section">All-India Weather</a></li>
           <li><button type="button" id="footer-sync-now">Sync Latest News</button></li>
@@ -294,9 +342,17 @@
     </div>
     <div class="container footer-bottom">
       <span>© 2026 The VartaMandala Media Pvt. Ltd. · New Delhi · Mumbai · Bengaluru</span>
-      <span>Independent All-India Bilingual News · Ad-Free Reader Experience</span>
+      <span>Advertising clearly labeled per ASCI guidelines · AdSense &amp; Direct Sponsor Ready</span>
     </div>
   </footer>
+
+  <!-- STICKY BOTTOM ANCHOR AD (728x90) -->
+  <div id="sticky-anchor-ad" class="sticky-anchor-ad">
+    <div class="container sticky-anchor-inner">
+      <div class="ad-slot ad-slot-anchor" data-slot-id="sticky-footer"></div>
+      <button type="button" id="close-anchor-ad" class="anchor-close-btn" aria-label="Close bottom ad" title="Dismiss sticky ad">&times;</button>
+    </div>
+  </div>
 
   <!-- ARTICLE READER MODAL -->
   <div id="article-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reader-title">
@@ -317,6 +373,12 @@
         <div id="reader-meta" class="reader-meta"></div>
         <div id="reader-hero-visual" class="reader-visual"></div>
         <div id="reader-content-top" class="reader-prose"></div>
+
+        <!-- IN-ARTICLE SPONSORED PLACEMENT -->
+        <div class="in-article-ad-wrap">
+          <div class="ad-slot ad-slot-in-article" data-slot-id="in-article"></div>
+        </div>
+
         <div id="reader-content-bottom" class="reader-prose"></div>
         <div id="reader-reference-note" class="reader-reference-note hidden"></div>
 
@@ -331,6 +393,118 @@
           <div id="comments-list" class="comments-list"></div>
         </section>
       </article>
+    </div>
+  </div>
+
+  <!-- AD STUDIO & MEDIA KIT MODAL -->
+  <div id="ad-studio-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studio-heading">
+    <div class="modal-sheet modal-studio">
+      <div class="modal-topbar">
+        <div>
+          <span class="badge badge-dark">COMMERCIAL SUITE</span>
+          <h2 id="studio-heading" class="studio-title">Ad Space Studio &amp; Media Kit</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="ad-studio-modal" aria-label="Close Ad Studio">&times;</button>
+      </div>
+
+      <div class="studio-tabs" role="tablist">
+        <button type="button" class="studio-tab active" data-tab="builder">Create / Edit Live Ad</button>
+        <button type="button" class="studio-tab" data-tab="inventory">Ad Inventory &amp; Rate Card</button>
+        <button type="button" class="studio-tab" data-tab="analytics">Live Performance</button>
+      </div>
+
+      <div id="tab-builder" class="studio-panel active">
+        <div class="studio-split">
+          <form id="ad-builder-form" class="studio-form">
+            <div class="form-row">
+              <label for="ad-slot-select">Target Ad Placement</label>
+              <select id="ad-slot-select"></select>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="ad-sponsor-input">Brand / Sponsor Name</label>
+                <input type="text" id="ad-sponsor-input" placeholder="e.g. BharatCloud Infra" maxlength="40" required />
+              </div>
+              <div class="form-row">
+                <label for="ad-badge-input">Disclosure Label</label>
+                <select id="ad-badge-input">
+                  <option value="ADVERTISEMENT">ADVERTISEMENT</option>
+                  <option value="SPONSORED">SPONSORED</option>
+                  <option value="PARTNER STORY">PARTNER STORY</option>
+                  <option value="PROMOTED">PROMOTED</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="ad-headline-input">Campaign Headline</label>
+              <input type="text" id="ad-headline-input" placeholder="e.g. Deploy Global AI Workloads in 60 Seconds" maxlength="90" required />
+            </div>
+            <div class="form-row">
+              <label for="ad-copy-input">Ad Copy / Value Proposition</label>
+              <textarea id="ad-copy-input" rows="2" placeholder="Short, persuasive description..." maxlength="180" required></textarea>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="ad-cta-input">Call-to-Action Button</label>
+                <input type="text" id="ad-cta-input" placeholder="e.g. Start Free Trial" maxlength="24" required />
+              </div>
+              <div class="form-row">
+                <label for="ad-url-input">Destination URL</label>
+                <input type="url" id="ad-url-input" placeholder="https://example.com" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="ad-color-input">Brand Accent Color</label>
+                <div class="color-picker-wrap">
+                  <input type="color" id="ad-color-input" value="#1D4ED8" />
+                  <span id="ad-color-hex">#1D4ED8</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="ad-theme-select">Creative Style</label>
+                <select id="ad-theme-select">
+                  <option value="dark">Executive Dark</option>
+                  <option value="accent">Brand Gradient</option>
+                  <option value="editorial">Clean Editorial</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="ad-image-input">Optional Image URL (leave blank for crisp vector art)</label>
+              <input type="url" id="ad-image-input" placeholder="https://..." />
+            </div>
+            <div class="studio-form-actions">
+              <button type="submit" class="btn btn-primary">Publish to Live Slot</button>
+              <button type="button" id="restore-slot-default-btn" class="btn btn-outline">Restore House Ad</button>
+              <button type="button" id="export-ads-json-btn" class="btn btn-outline">Copy Ad Config</button>
+            </div>
+          </form>
+
+          <div class="studio-preview-pane">
+            <div class="preview-header">
+              <span>Live Placement Preview</span>
+              <span id="preview-slot-dims" class="preview-dims"></span>
+            </div>
+            <div id="ad-live-preview-box" class="preview-canvas"></div>
+            <div class="preview-note">
+              Publishing updates the selected ad space live. Use <strong>Copy Ad Config</strong> to save into <code>data.js</code> for all visitors, or drop Google AdSense units into any <code>.ad-slot</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-inventory" class="studio-panel hidden">
+        <p class="studio-intro">
+          All commercial units follow IAB standard viewability guidelines and ASCI clear labeling. Click any placement to customize it live.
+        </p>
+        <div id="inventory-table-wrap" class="inventory-grid"></div>
+      </div>
+
+      <div id="tab-analytics" class="studio-panel hidden">
+        <div class="analytics-summary" id="analytics-summary"></div>
+        <div id="analytics-rows" class="analytics-table-wrap"></div>
+      </div>
     </div>
   </div>
 
@@ -421,7 +595,7 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
