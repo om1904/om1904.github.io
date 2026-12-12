@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://om1904.github.io/sitemap.xml
