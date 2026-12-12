@@ -2,8 +2,7 @@
   "use strict";
 
   const STORAGE_KEYS = {
-    ARTICLES: "vartamandala_articles_v1",
-    ADS: "vartamandala_ads_v1",
+    ARTICLES: "vartamandala_articles_v2",
     SAVED: "vartamandala_saved_v1",
     THEME: "vartamandala_theme_v1"
   };
@@ -11,18 +10,16 @@
   // Application State
   const state = {
     articles: loadJSON(STORAGE_KEYS.ARTICLES, window.INITIAL_ARTICLES),
-    ads: loadJSON(STORAGE_KEYS.ADS, window.DEFAULT_AD_CAMPAIGNS),
     savedIds: loadJSON(STORAGE_KEYS.SAVED, []),
     theme: localStorage.getItem(STORAGE_KEYS.THEME) || "light",
     category: "All",
+    languageFilter: "All",
     sourceFilter: "All",
     regionFilter: "All",
     searchQuery: "",
-    xrayMode: false,
     tickerIndex: 0,
     activeArticleId: null,
     readerFontSize: 17,
-    selectedSlotId: window.AD_SLOTS[0].id,
     trendingTopics: [],
     syncMeta: {
       mode: "connecting",
@@ -74,7 +71,6 @@
     bindEvents();
     renderAll();
     startBreakingTicker();
-    trackInitialImpressions();
     initAutoNewsSync();
     initAllIndiaWeather();
   }
@@ -109,7 +105,6 @@
     renderAllIndiaWeather();
     renderTrending();
     renderTickerHeadline();
-    renderAllAdSlots();
   }
 
   // ========================================================
@@ -231,15 +226,16 @@
     }));
 
     const hasLiveOpinion = liveList.some((a) => a.category === "Opinion");
-    const hasLiveHindi = liveList.some((a) => a.category === "Hindi");
+    const presentLangs = new Set(liveList.map((a) => a.language || (a.category === "Hindi" ? "Hindi" : "English")));
     const fallbackOpinions = hasLiveOpinion
       ? []
       : window.INITIAL_ARTICLES.filter((a) => a.category === "Opinion");
-    const fallbackHindi = hasLiveHindi
-      ? []
-      : window.INITIAL_ARTICLES.filter((a) => a.category === "Hindi");
+    const fallbackRegional = window.INITIAL_ARTICLES.filter((a) => {
+      const lang = a.language || (a.category === "Hindi" ? "Hindi" : "English");
+      return lang !== "English" && !presentLangs.has(lang);
+    });
 
-    state.articles = [...userStories, ...liveList, ...fallbackHindi, ...fallbackOpinions];
+    state.articles = [...userStories, ...liveList, ...fallbackRegional, ...fallbackOpinions];
     saveJSON(STORAGE_KEYS.ARTICLES, state.articles);
     state.trendingTopics = payload.trendingTopics || [];
     state.syncMeta = {
@@ -257,12 +253,19 @@
     }
   }
 
-  function buildInHouseClientReport(title, cleanDesc, category, isHindi) {
-    if (isHindi) {
+  function buildInHouseClientReport(title, cleanDesc, category, isHindi, language) {
+    if (isHindi || language === "Hindi") {
       return [
         `नई दिल्ली / मुंबई — ${title}। ${cleanDesc}`,
         `द वार्तामंडला हिंदी डेस्क के अनुसार, इस घटनाक्रम का सीधा प्रभाव संबंधित नीतिगत, आर्थिक और क्षेत्रीय प्राथमिकताओं पर पड़ रहा है। स्थानीय प्रशासन और विशेषज्ञ स्थिति की लगातार समीक्षा कर रहे हैं।`,
         `इस विषय से जुड़े प्रमुख बिंदुओं में पारदर्शिता, समयबद्ध क्रियान्वयन और आम नागरिकों व बाजार पर पड़ने वाला प्रभाव शामिल है। आगे के चरणों पर हमारी संपादकीय टीम की नजर बनी हुई है।`
+      ];
+    }
+    if (language && language !== "English") {
+      return [
+        `${title} — ${cleanDesc}`,
+        `The VartaMandala ${language} Regional Desk is tracking this development across state and national channels, highlighting its regional policy, economic, and civic impact.`,
+        `Verified updates and regional highlights from this ${language} edition are compiled directly on The VartaMandala so readers can follow all Indian languages in one place.`
       ];
     }
     return [
@@ -274,16 +277,20 @@
 
   async function fetchClientRssFallback() {
     const publicFeeds = [
-      { name: "Google News India", type: "Google News", cat: "India", region: "All India", url: "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en" },
-      { name: "Google News North India", type: "Google News", cat: "India", region: "North", url: "https://news.google.com/rss/search?q=Delhi+OR+Uttar+Pradesh+OR+Bihar+OR+Rajasthan+OR+Punjab&hl=en-IN&gl=IN&ceid=IN:en" },
-      { name: "Google News West India", type: "Google News", cat: "India", region: "West", url: "https://news.google.com/rss/search?q=Mumbai+OR+Maharashtra+OR+Gujarat+OR+Pune&hl=en-IN&gl=IN&ceid=IN:en" },
-      { name: "Google News South India", type: "Google News", cat: "India", region: "South", url: "https://news.google.com/rss/search?q=Bengaluru+OR+Chennai+OR+Hyderabad+OR+Kerala&hl=en-IN&gl=IN&ceid=IN:en" },
-      { name: "Google News East & NE", type: "Google News", cat: "India", region: "East & NE", url: "https://news.google.com/rss/search?q=Kolkata+OR+Odisha+OR+Assam+OR+Northeast+India&hl=en-IN&gl=IN&ceid=IN:en" },
-      { name: "Google News Hindi", type: "Google News", cat: "Hindi", region: "All India", isHindi: true, url: "https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi" },
-      { name: "BBC News Hindi", type: "Indian Press", cat: "Hindi", region: "All India", isHindi: true, url: "https://feeds.bbci.co.uk/hindi/rss.xml" },
-      { name: "Times of India", type: "Indian Press", cat: "India", region: "All India", url: "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms" },
-      { name: "The Hindu", type: "Indian Press", cat: "India", region: "South", url: "https://www.thehindu.com/news/national/feeder/default.rss" },
-      { name: "Mint", type: "Indian Press", cat: "Business", region: "All India", url: "https://www.livemint.com/rss/news" }
+      { name: "Google News India", type: "Google News", cat: "India", lang: "English", region: "All India", url: "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en" },
+      { name: "Google News Hindi", type: "Google News", cat: "Hindi", lang: "Hindi", region: "All India", isHindi: true, url: "https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi" },
+      { name: "Google News Bengali", type: "Google News", cat: "India", lang: "Bengali", region: "East & NE", url: "https://news.google.com/rss?hl=bn&gl=IN&ceid=IN:bn" },
+      { name: "Google News Marathi", type: "Google News", cat: "India", lang: "Marathi", region: "West", url: "https://news.google.com/rss?hl=mr&gl=IN&ceid=IN:mr" },
+      { name: "Google News Tamil", type: "Google News", cat: "India", lang: "Tamil", region: "South", url: "https://news.google.com/rss?hl=ta&gl=IN&ceid=IN:ta" },
+      { name: "Google News Telugu", type: "Google News", cat: "India", lang: "Telugu", region: "South", url: "https://news.google.com/rss?hl=te&gl=IN&ceid=IN:te" },
+      { name: "Google News Gujarati", type: "Google News", cat: "India", lang: "Gujarati", region: "West", url: "https://news.google.com/rss?hl=gu&gl=IN&ceid=IN:gu" },
+      { name: "Google News Kannada", type: "Google News", cat: "India", lang: "Kannada", region: "South", url: "https://news.google.com/rss?hl=kn&gl=IN&ceid=IN:kn" },
+      { name: "Google News Malayalam", type: "Google News", cat: "India", lang: "Malayalam", region: "South", url: "https://news.google.com/rss?hl=ml&gl=IN&ceid=IN:ml" },
+      { name: "Google News Punjabi", type: "Google News", cat: "India", lang: "Punjabi", region: "North", url: "https://news.google.com/rss?hl=pa&gl=IN&ceid=IN:pa" },
+      { name: "Google News Urdu", type: "Google News", cat: "India", lang: "Urdu", region: "All India", url: "https://news.google.com/rss?hl=ur&gl=IN&ceid=IN:ur" },
+      { name: "BBC News Hindi", type: "Indian Press", cat: "Hindi", lang: "Hindi", region: "All India", isHindi: true, url: "https://feeds.bbci.co.uk/hindi/rss.xml" },
+      { name: "The Hindu", type: "Indian Press", cat: "India", lang: "English", region: "South", url: "https://www.thehindu.com/news/national/feeder/default.rss" },
+      { name: "Mint", type: "Indian Press", cat: "Business", lang: "English", region: "All India", url: "https://www.livemint.com/rss/news" }
     ];
     const results = await Promise.allSettled(
       publicFeeds.map(async (f) => {
@@ -314,25 +321,27 @@
         const key = cleanTitle.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim().slice(0, 52);
         if (!key || seen.has(key)) return;
         seen.add(key);
-        const isHindi = Boolean(feed.isHindi) || /[\u0900-\u097F]/.test(cleanTitle);
+        const language = feed.lang || (Boolean(feed.isHindi) ? "Hindi" : "English");
+        const isHindi = language === "Hindi";
         const cat = isHindi ? "Hindi" : feed.cat;
         let cleanDesc = String(item.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
         if (cleanDesc.startsWith(cleanTitle)) cleanDesc = cleanDesc.slice(cleanTitle.length).trim();
-        if (!cleanDesc || cleanDesc.length < 24) {
+        if (!cleanDesc || cleanDesc.length < 20) {
           cleanDesc = isHindi
             ? `${cleanTitle} से जुड़ा ताज़ा समाचार विवरण द वार्तामंडला हिंदी डेस्क पर पढ़ें।`
-            : `Developing report on ${cleanTitle}, compiled by The VartaMandala News Desk.`;
+            : `${cleanTitle} — All-India ${language} Desk report on The VartaMandala.`;
         }
         cleanDesc = cleanDesc.slice(0, 235);
         const ts = item.pubDate ? Date.parse(item.pubDate) : Date.now();
         articles.push({
-          id: `web-${feed.type}-${articles.length}-${idx}`,
+          id: `web-${feed.type}-${language}-${articles.length}-${idx}`,
           category: cat,
+          language,
           region: feed.region || "All India",
           title: cleanTitle || item.title,
           deck: cleanDesc,
-          author: isHindi ? "द वार्तामंडला हिंदी डेस्क" : "The VartaMandala Desk",
-          role: `${feed.name} Reference · ${feed.region || "All India"}`,
+          author: isHindi ? "द वार्तामंडला हिंदी डेस्क" : `The VartaMandala ${language} Desk`,
+          role: `${feed.name} Reference · ${language} · ${feed.region || "All India"}`,
           sourceName: feed.name,
           sourceType: feed.type,
           refUrl: item.link || "",
@@ -346,25 +355,28 @@
           views: 35000 - articles.length * 350,
           palette: palettes[cat] || palettes.India,
           motif: "grid",
-          paragraphs: buildInHouseClientReport(cleanTitle || item.title, cleanDesc, cat, isHindi),
+          paragraphs: buildInHouseClientReport(cleanTitle || item.title, cleanDesc, cat, isHindi, language),
           comments: []
         });
       });
     });
     if (!articles.length) return null;
     articles.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-    const eng = articles.filter((a) => a.category !== "Hindi");
-    const hin = articles.filter((a) => a.category === "Hindi");
+    const eng = articles.filter((a) => (a.language || "English") === "English");
+    const hin = articles.filter((a) => a.language === "Hindi" || a.category === "Hindi");
+    const reg = articles.filter((a) => a.language && a.language !== "English" && a.language !== "Hindi");
     const mixed = [];
     let ei = 0;
     let hi = 0;
-    while (ei < eng.length || hi < hin.length) {
-      if (ei < eng.length) mixed.push(eng[ei++]);
+    let ri = 0;
+    while (ei < eng.length || hi < hin.length || ri < reg.length) {
       if (ei < eng.length) mixed.push(eng[ei++]);
       if (hi < hin.length) mixed.push(hin[hi++]);
+      if (ri < reg.length) mixed.push(reg[ri++]);
+      if (ei < eng.length) mixed.push(eng[ei++]);
     }
     const heroId = eng[0]?.id || mixed[0]?.id;
-    const secIds = new Set([eng[1]?.id, hin[0]?.id, eng[2]?.id].filter(Boolean));
+    const secIds = new Set([eng[1]?.id, hin[0]?.id, reg[0]?.id || eng[2]?.id].filter(Boolean));
     mixed.forEach((a, idx) => {
       a.trendRank = idx + 1;
       a.isHero = a.id === heroId;
@@ -528,7 +540,9 @@
   function getFilteredArticles() {
     const q = state.searchQuery.trim().toLowerCase();
     return state.articles.filter((art) => {
+      const artLang = art.language || (art.category === "Hindi" ? "Hindi" : "English");
       const matchesCat = state.category === "All" || art.category === state.category;
+      const matchesLang = state.languageFilter === "All" || artLang === state.languageFilter;
       const matchesSource =
         state.sourceFilter === "All" ||
         art.sourceType === state.sourceFilter ||
@@ -541,10 +555,11 @@
         art.title.toLowerCase().includes(q) ||
         art.deck.toLowerCase().includes(q) ||
         art.author.toLowerCase().includes(q) ||
+        artLang.toLowerCase().includes(q) ||
         (art.sourceName || "").toLowerCase().includes(q) ||
         (art.region || "").toLowerCase().includes(q) ||
         art.category.toLowerCase().includes(q);
-      return matchesCat && matchesSource && matchesRegion && matchesSearch;
+      return matchesCat && matchesLang && matchesSource && matchesRegion && matchesSearch;
     });
   }
 
@@ -553,6 +568,7 @@
     const filterBar = document.getElementById("filter-status-bar");
     const isDefaultFrontPage =
       state.category === "All" &&
+      state.languageFilter === "All" &&
       state.sourceFilter === "All" &&
       state.regionFilter === "All" &&
       !state.searchQuery.trim();
@@ -563,6 +579,7 @@
       const count = getFilteredArticles().length;
       const parts = [];
       if (state.category !== "All") parts.push(`Section: ${state.category}`);
+      if (state.languageFilter !== "All") parts.push(`Language: ${state.languageFilter}`);
       if (state.regionFilter !== "All") parts.push(`Region: ${state.regionFilter}`);
       if (state.sourceFilter !== "All") parts.push(`Wire: ${state.sourceFilter}`);
       if (state.searchQuery.trim()) parts.push(`Search: "${state.searchQuery.trim()}"`);
@@ -602,13 +619,15 @@
     `;
 
     document.getElementById("hero-secondary-container").innerHTML = secondaries
-      .map((art) => {
+      .map((art, idx) => {
         const isSaved = state.savedIds.includes(art.id);
+        const artLang = art.language || (art.category === "Hindi" ? "Hindi" : "English");
         return `
           <article class="secondary-card" data-article-id="${art.id}">
             <div class="story-kicker">
               ${art.isBreaking ? '<span class="live-pill">TRENDING</span>' : '<span class="trend-rank-pill">TRENDING #' + (art.trendRank || idx + 1) + '</span>'}
               <span>${escapeHTML(art.category)}</span>
+              ${artLang !== "English" ? `<span class="source-tag">${escapeHTML(artLang)}</span>` : ""}
               ${art.region && art.region !== "All India" ? `<span class="source-tag">${escapeHTML(art.region)}</span>` : ""}
               ${art.sourceName ? `<span class="source-tag">Ref: ${escapeHTML(art.sourceName)}</span>` : ""}
             </div>
@@ -633,6 +652,7 @@
     const grid = document.getElementById("news-feed-grid");
     const isDefaultFrontPage =
       state.category === "All" &&
+      state.languageFilter === "All" &&
       state.sourceFilter === "All" &&
       state.regionFilter === "All" &&
       !state.searchQuery.trim();
@@ -664,16 +684,8 @@
 
     const cells = [];
     list.forEach((art, idx) => {
-      // Inject the Native In-Feed Sponsored Card naturally after the 2nd card (or 1st if short)
-      if (idx === 2 || (list.length <= 2 && idx === list.length - 1)) {
-        cells.push(`
-          <div class="native-ad-grid-cell">
-            <div class="ad-slot ad-slot-native" data-slot-id="native-infeed"></div>
-          </div>
-        `);
-      }
-
       const isSaved = state.savedIds.includes(art.id);
+      const artLang = art.language || (art.category === "Hindi" ? "Hindi" : "English");
       cells.push(`
         <article class="feed-card" data-article-id="${art.id}">
           <div class="card-visual">
@@ -683,6 +695,7 @@
             <div class="story-kicker">
               ${art.isBreaking ? '<span class="live-pill">TRENDING</span>' : '<span class="trend-rank-pill">TRENDING #' + (art.trendRank || idx + 1) + '</span>'}
               <span>${escapeHTML(art.category)}</span>
+              ${artLang !== "English" ? `<span class="source-tag">${escapeHTML(artLang)}</span>` : ""}
               ${art.region && art.region !== "All India" ? `<span class="source-tag">${escapeHTML(art.region)}</span>` : ""}
               ${art.sourceName ? `<span class="source-tag">Ref: ${escapeHTML(art.sourceName)}</span>` : ""}
             </div>
@@ -849,8 +862,6 @@
     updateReaderFont();
     updateReaderSaveBtn();
     renderComments(art);
-    renderAllAdSlots();
-    trackSlotImpression("in-article");
 
     openModal("article-modal");
     const sheet = document.querySelector("#article-modal .modal-sheet");
@@ -903,7 +914,6 @@
     renderSavedCount();
     renderHero();
     renderFeed();
-    renderAllAdSlots();
     if (state.activeArticleId === articleId) updateReaderSaveBtn();
   }
 
@@ -936,256 +946,6 @@
   }
 
   // ========================================================
-  // AD SPACE SYSTEM & COMMERCIAL STUDIO
-  // ========================================================
-  function buildAdMarkup(slotSpec, campaign, isPreview = false) {
-    const isHorizontal = slotSpec.layout === "horizontal";
-    const themeClass = `ad-theme-${campaign.theme || "dark"}`;
-    const inlineBg =
-      campaign.theme === "accent"
-        ? `style="background: linear-gradient(135deg, ${escapeHTML(campaign.color)} 0%, #0f172a 135%);"`
-        : "";
-
-    const artThumb = campaign.imageUrl
-      ? `<img src="${escapeHTML(campaign.imageUrl)}" alt="${escapeHTML(campaign.sponsor)}" />`
-      : window.createEditorialArt([campaign.color || "#1d4ed8", "#0f172a", "#93c5fd"], "orbit", campaign.sponsor);
-
-    const manageChip = isPreview
-      ? ""
-      : `<button type="button" class="ad-manage-chip" data-edit-slot="${slotSpec.id}">Edit Ad</button>`;
-
-    const xrayOverlay = isPreview
-      ? ""
-      : `
-      <div class="ad-xray-overlay">
-        <span class="xray-title">${escapeHTML(slotSpec.name)}</span>
-        <span class="xray-specs">${escapeHTML(slotSpec.iabType)} · ${escapeHTML(slotSpec.cpm)} · ${escapeHTML(slotSpec.monthlyImpressions)}/mo</span>
-        <button type="button" class="xray-book-btn" data-edit-slot="${slotSpec.id}">Customize / Book This Slot</button>
-      </div>
-    `;
-
-    if (isHorizontal) {
-      return `
-        <div class="ad-creative ad-layout-horizontal ${themeClass}" ${inlineBg}>
-          <span class="ad-label-pill">${escapeHTML(campaign.badge || "ADVERTISEMENT")}</span>
-          ${manageChip}
-          <div class="ad-h-left">
-            <div class="ad-thumb">${artThumb}</div>
-            <div class="ad-text-group">
-              <div class="ad-sponsor-name">${escapeHTML(campaign.sponsor)}</div>
-              <div class="ad-headline">${escapeHTML(campaign.headline)}</div>
-              <p class="ad-copy">${escapeHTML(campaign.copy)}</p>
-            </div>
-          </div>
-          <button type="button" class="ad-cta-btn" data-ad-click="${slotSpec.id}">${escapeHTML(campaign.cta)}</button>
-          ${xrayOverlay}
-        </div>
-      `;
-    }
-
-    return `
-      <div class="ad-creative ad-layout-vertical ${themeClass}" ${inlineBg}>
-        <span class="ad-label-pill">${escapeHTML(campaign.badge || "SPONSORED")}</span>
-        ${manageChip}
-        <div class="ad-v-media">${artThumb}</div>
-        <div class="ad-v-body">
-          <div class="ad-sponsor-name">${escapeHTML(campaign.sponsor)}</div>
-          <div class="ad-headline">${escapeHTML(campaign.headline)}</div>
-          <p class="ad-copy">${escapeHTML(campaign.copy)}</p>
-          <button type="button" class="ad-cta-btn" data-ad-click="${slotSpec.id}">${escapeHTML(campaign.cta)}</button>
-        </div>
-        ${xrayOverlay}
-      </div>
-    `;
-  }
-
-  function renderAllAdSlots() {
-    document.querySelectorAll(".ad-slot[data-slot-id]").forEach((container) => {
-      const slotId = container.dataset.slotId;
-      const spec = window.AD_SLOTS.find((s) => s.id === slotId);
-      const campaign = state.ads[slotId] || window.DEFAULT_AD_CAMPAIGNS[slotId];
-      if (!spec || !campaign) return;
-      container.innerHTML = buildAdMarkup(spec, campaign, false);
-    });
-  }
-
-  function trackInitialImpressions() {
-    window.AD_SLOTS.forEach((slot) => {
-      if (slot.id !== "in-article") {
-        trackSlotImpression(slot.id);
-      }
-    });
-  }
-
-  function trackSlotImpression(slotId) {
-    if (!state.ads[slotId]) return;
-    state.ads[slotId].impressions = (state.ads[slotId].impressions || 0) + 1;
-    saveJSON(STORAGE_KEYS.ADS, state.ads);
-  }
-
-  function handleAdClick(slotId) {
-    const campaign = state.ads[slotId];
-    if (!campaign) return;
-    campaign.clicks = (campaign.clicks || 0) + 1;
-    saveJSON(STORAGE_KEYS.ADS, state.ads);
-
-    if (slotId === "in-article" || slotId === "sticky-footer" || campaign.url === "#advertise") {
-      openAdStudio(slotId);
-      showToast(`Recorded ad click for ${campaign.sponsor} — opened Ad Studio`);
-      return;
-    }
-
-    if (campaign.url && /^https?:\/\//i.test(campaign.url)) {
-      window.open(campaign.url, "_blank", "noopener,noreferrer");
-    }
-    showToast(`Tracked click on ${campaign.sponsor} (${campaign.clicks} total clicks)`);
-  }
-
-  function toggleXrayMode(forceState) {
-    state.xrayMode = typeof forceState === "boolean" ? forceState : !state.xrayMode;
-    document.body.classList.toggle("xray-mode", state.xrayMode);
-    document.getElementById("xray-state-label").textContent = state.xrayMode ? "Blueprint ON" : "Live";
-    showToast(state.xrayMode ? "Ad Slot Blueprint enabled — click any slot to customize" : "Ad Slot Blueprint hidden");
-  }
-
-  // ========================================================
-  // AD STUDIO & MEDIA KIT MODAL
-  // ========================================================
-  function openAdStudio(slotId = window.AD_SLOTS[0].id, initialTab = "builder") {
-    state.selectedSlotId = slotId;
-    populateSlotSelector();
-    loadSlotIntoBuilderForm(slotId);
-    renderInventoryTab();
-    renderAnalyticsTab();
-    switchStudioTab(initialTab);
-    openModal("ad-studio-modal");
-  }
-
-  function populateSlotSelector() {
-    const select = document.getElementById("ad-slot-select");
-    select.innerHTML = window.AD_SLOTS.map(
-      (s) => `<option value="${s.id}">${escapeHTML(s.name)} (${escapeHTML(s.iabType)})</option>`
-    ).join("");
-    select.value = state.selectedSlotId;
-  }
-
-  function loadSlotIntoBuilderForm(slotId) {
-    state.selectedSlotId = slotId;
-    const campaign = state.ads[slotId] || window.DEFAULT_AD_CAMPAIGNS[slotId];
-    document.getElementById("ad-slot-select").value = slotId;
-    document.getElementById("ad-sponsor-input").value = campaign.sponsor || "";
-    document.getElementById("ad-badge-input").value = campaign.badge || "ADVERTISEMENT";
-    document.getElementById("ad-headline-input").value = campaign.headline || "";
-    document.getElementById("ad-copy-input").value = campaign.copy || "";
-    document.getElementById("ad-cta-input").value = campaign.cta || "";
-    document.getElementById("ad-url-input").value = campaign.url && campaign.url !== "#advertise" ? campaign.url : "";
-    document.getElementById("ad-color-input").value = campaign.color || "#1d4ed8";
-    document.getElementById("ad-color-hex").textContent = campaign.color || "#1d4ed8";
-    document.getElementById("ad-theme-select").value = campaign.theme || "dark";
-    document.getElementById("ad-image-input").value = campaign.imageUrl || "";
-    updateBuilderPreview();
-  }
-
-  function getFormCampaignDraft() {
-    const existing = state.ads[state.selectedSlotId] || {};
-    return {
-      sponsor: document.getElementById("ad-sponsor-input").value.trim() || "Your Brand",
-      badge: document.getElementById("ad-badge-input").value,
-      headline: document.getElementById("ad-headline-input").value.trim() || "Headline Preview",
-      copy: document.getElementById("ad-copy-input").value.trim() || "Describe your offer clearly.",
-      cta: document.getElementById("ad-cta-input").value.trim() || "Learn More",
-      url: document.getElementById("ad-url-input").value.trim() || "#advertise",
-      color: document.getElementById("ad-color-input").value,
-      theme: document.getElementById("ad-theme-select").value,
-      imageUrl: document.getElementById("ad-image-input").value.trim(),
-      impressions: existing.impressions || 1,
-      clicks: existing.clicks || 0
-    };
-  }
-
-  function updateBuilderPreview() {
-    const spec = window.AD_SLOTS.find((s) => s.id === state.selectedSlotId);
-    if (!spec) return;
-    document.getElementById("preview-slot-dims").textContent = `${spec.iabType} · ${spec.cpm}`;
-    document.getElementById("ad-color-hex").textContent = document.getElementById("ad-color-input").value;
-    const draft = getFormCampaignDraft();
-    document.getElementById("ad-live-preview-box").innerHTML = `
-      <div class="ad-slot" style="min-height: ${spec.layout === "horizontal" ? "100px" : "260px"};">
-        ${buildAdMarkup(spec, draft, true)}
-      </div>
-    `;
-  }
-
-  function renderInventoryTab() {
-    document.getElementById("inventory-table-wrap").innerHTML = window.AD_SLOTS.map((slot) => {
-      const active = state.ads[slot.id];
-      return `
-        <div class="inventory-card">
-          <div class="inventory-card-head">
-            <h4>${escapeHTML(slot.name)}</h4>
-            <span class="cpm-pill">${escapeHTML(slot.cpm)}</span>
-          </div>
-          <div class="inventory-specs">${escapeHTML(slot.iabType)} · Est. ${escapeHTML(slot.monthlyImpressions)} monthly impressions</div>
-          <p class="inventory-desc">${escapeHTML(slot.description)}</p>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:6px;">
-            <span style="font-size:12px; color:var(--ink-muted);">Current: <strong>${escapeHTML(active ? active.sponsor : "Available")}</strong></span>
-            <button type="button" class="btn btn-outline btn-sm" data-pick-inventory="${slot.id}">Customize Slot</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderAnalyticsTab() {
-    let totalImp = 0;
-    let totalClicks = 0;
-    const rows = window.AD_SLOTS.map((slot) => {
-      const ad = state.ads[slot.id] || { sponsor: "-", impressions: 0, clicks: 0 };
-      const imp = ad.impressions || 0;
-      const clk = ad.clicks || 0;
-      const ctr = imp > 0 ? ((clk / imp) * 100).toFixed(2) : "0.00";
-      totalImp += imp;
-      totalClicks += clk;
-      return `
-        <tr>
-          <td><strong>${escapeHTML(slot.name)}</strong><br/><span style="font-size:11px; color:var(--ink-muted);">${escapeHTML(slot.iabType)}</span></td>
-          <td>${escapeHTML(ad.sponsor)}</td>
-          <td>${imp.toLocaleString()}</td>
-          <td>${clk.toLocaleString()}</td>
-          <td><strong>${ctr}%</strong></td>
-        </tr>
-      `;
-    }).join("");
-
-    const avgCtr = totalImp > 0 ? ((totalClicks / totalImp) * 100).toFixed(2) : "0.00";
-    document.getElementById("analytics-summary").innerHTML = `
-      <div class="metric-card"><div class="metric-label">Total Impressions</div><div class="metric-value">${totalImp.toLocaleString()}</div></div>
-      <div class="metric-card"><div class="metric-label">Total Ad Clicks</div><div class="metric-value">${totalClicks.toLocaleString()}</div></div>
-      <div class="metric-card"><div class="metric-label">Blended CTR</div><div class="metric-value">${avgCtr}%</div></div>
-    `;
-
-    document.getElementById("analytics-rows").innerHTML = `
-      <table class="analytics-table">
-        <thead>
-          <tr><th>Ad Placement</th><th>Active Sponsor</th><th>Impressions</th><th>Clicks</th><th>CTR</th></tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-    `;
-  }
-
-  function switchStudioTab(tabName) {
-    document.querySelectorAll(".studio-tab").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tab === tabName);
-    });
-    document.querySelectorAll(".studio-panel").forEach((panel) => {
-      panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
-    });
-    if (tabName === "analytics") renderAnalyticsTab();
-    if (tabName === "inventory") renderInventoryTab();
-  }
-
-  // ========================================================
   // MODALS & EVENT BINDING
   // ========================================================
   function openModal(id) {
@@ -1202,12 +962,14 @@
 
   function resetFilters() {
     state.category = "All";
+    state.languageFilter = "All";
     state.sourceFilter = "All";
     state.regionFilter = "All";
     state.searchQuery = "";
     document.getElementById("search-input").value = "";
     document.getElementById("clear-search-btn").classList.add("hidden");
     document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b.dataset.category === "All"));
+    document.querySelectorAll("#language-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b.dataset.lang === "All"));
     document.querySelectorAll("#source-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b.dataset.source === "All"));
     document.querySelectorAll("#region-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b.dataset.region === "All"));
     renderAll();
@@ -1299,6 +1061,16 @@
       document.querySelectorAll("#source-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b === btn));
       renderAll();
     });
+    const langPills = document.getElementById("language-filter-pills");
+    if (langPills) {
+      langPills.addEventListener("click", (e) => {
+        const btn = e.target.closest(".source-pill");
+        if (!btn) return;
+        state.languageFilter = btn.dataset.lang;
+        document.querySelectorAll("#language-filter-pills .source-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        renderAll();
+      });
+    }
     const regionPills = document.getElementById("region-filter-pills");
     if (regionPills) {
       regionPills.addEventListener("click", (e) => {
@@ -1325,33 +1097,12 @@
       renderAll();
     });
 
-    // Delegated clicks for articles, save buttons, and ad interactions
+    // Delegated clicks for articles and save buttons
     document.addEventListener("click", (e) => {
       const saveBtn = e.target.closest("[data-save-id]");
       if (saveBtn) {
         e.stopPropagation();
         toggleSaveArticle(saveBtn.dataset.saveId);
-        return;
-      }
-
-      const editSlotBtn = e.target.closest("[data-edit-slot]");
-      if (editSlotBtn) {
-        e.stopPropagation();
-        openAdStudio(editSlotBtn.dataset.editSlot, "builder");
-        return;
-      }
-
-      const adClickBtn = e.target.closest("[data-ad-click]");
-      if (adClickBtn) {
-        e.stopPropagation();
-        handleAdClick(adClickBtn.dataset.adClick);
-        return;
-      }
-
-      const invPick = e.target.closest("[data-pick-inventory]");
-      if (invPick) {
-        loadSlotIntoBuilderForm(invPick.dataset.pickInventory);
-        switchStudioTab("builder");
         return;
       }
 
@@ -1427,65 +1178,18 @@
       showToast("Comment posted");
     });
 
-    // X-Ray & Studio Triggers
-    document.getElementById("toggle-xray-btn").addEventListener("click", () => toggleXrayMode());
-    document.getElementById("sidebar-toggle-xray").addEventListener("click", () => toggleXrayMode());
-    document.getElementById("footer-toggle-xray").addEventListener("click", () => toggleXrayMode());
-
-    document.getElementById("open-ad-studio-top").addEventListener("click", () => openAdStudio("leaderboard-top", "builder"));
-    document.getElementById("sidebar-open-studio").addEventListener("click", () => openAdStudio("sidebar-mpu", "builder"));
-    document.getElementById("footer-open-studio").addEventListener("click", () => openAdStudio("leaderboard-top", "builder"));
-    document.getElementById("open-media-kit-nav").addEventListener("click", () => openAdStudio("leaderboard-top", "inventory"));
-    document.getElementById("footer-open-mediakit").addEventListener("click", () => openAdStudio("leaderboard-top", "inventory"));
-
-    // Studio Tabs
-    document.querySelectorAll(".studio-tab").forEach((tab) => {
-      tab.addEventListener("click", () => switchStudioTab(tab.dataset.tab));
-    });
-
-    // Ad Builder Form live updates & submit
-    document.getElementById("ad-slot-select").addEventListener("change", (e) => {
-      loadSlotIntoBuilderForm(e.target.value);
-    });
-    ["ad-sponsor-input", "ad-badge-input", "ad-headline-input", "ad-copy-input", "ad-cta-input", "ad-url-input", "ad-color-input", "ad-theme-select", "ad-image-input"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", updateBuilderPreview);
-    });
-
-    document.getElementById("ad-builder-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      state.ads[state.selectedSlotId] = getFormCampaignDraft();
-      saveJSON(STORAGE_KEYS.ADS, state.ads);
-      renderAllAdSlots();
-      renderInventoryTab();
-      showToast("Live ad published to placement!");
-    });
-
-    document.getElementById("restore-slot-default-btn").addEventListener("click", () => {
-      state.ads[state.selectedSlotId] = structuredClone(window.DEFAULT_AD_CAMPAIGNS[state.selectedSlotId]);
-      saveJSON(STORAGE_KEYS.ADS, state.ads);
-      loadSlotIntoBuilderForm(state.selectedSlotId);
-      renderAllAdSlots();
-      showToast("Restored default house ad");
-    });
-
-    const exportAdsBtn = document.getElementById("export-ads-json-btn");
-    if (exportAdsBtn) {
-      exportAdsBtn.addEventListener("click", () => {
-        const snippet = `window.DEFAULT_AD_CAMPAIGNS = ${JSON.stringify(state.ads, null, 2)};`;
-        navigator.clipboard?.writeText(snippet).catch(() => {});
-        showToast("Copied DEFAULT_AD_CAMPAIGNS config — paste into data.js for all visitors!");
-      });
-    }
-
     // Saved & Publish Modals
     document.getElementById("open-saved-btn").addEventListener("click", openSavedDrawer);
     document.getElementById("footer-open-saved").addEventListener("click", openSavedDrawer);
     document.getElementById("open-publish-btn").addEventListener("click", () => openModal("publish-modal"));
     document.getElementById("footer-open-publish").addEventListener("click", () => openModal("publish-modal"));
+    const footerSyncBtn = document.getElementById("footer-sync-now");
+    if (footerSyncBtn) footerSyncBtn.addEventListener("click", () => fetchLiveNews(true));
 
     document.getElementById("publish-story-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const cat = document.getElementById("pub-category").value;
+      const lang = document.getElementById("pub-language")?.value || (cat === "Hindi" ? "Hindi" : "English");
       const author = document.getElementById("pub-author").value.trim();
       const title = document.getElementById("pub-title").value.trim();
       const deck = document.getElementById("pub-deck").value.trim();
@@ -1508,6 +1212,7 @@
       const newArt = {
         id: "art-" + Date.now(),
         category: cat,
+        language: lang,
         title,
         deck,
         author,
@@ -1553,22 +1258,14 @@
       e.target.reset();
     });
 
-    // Sticky Footer Ad close
-    document.getElementById("close-anchor-ad").addEventListener("click", () => {
-      document.getElementById("sticky-anchor-ad").classList.add("hidden");
-      document.body.style.paddingBottom = "0";
-    });
-
     // Reset demo data
     document.getElementById("footer-reset-demo").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEYS.ARTICLES);
-      localStorage.removeItem(STORAGE_KEYS.ADS);
       localStorage.removeItem(STORAGE_KEYS.SAVED);
       state.articles = structuredClone(window.INITIAL_ARTICLES);
-      state.ads = structuredClone(window.DEFAULT_AD_CAMPAIGNS);
       state.savedIds = [];
       resetFilters();
-      showToast("Demo news and ad campaigns reset");
+      showToast("Demo news reset");
     });
   }
 
