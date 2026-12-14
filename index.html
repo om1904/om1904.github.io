@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
   <meta name="google-adsense-account" content="ca-pub-8061351759185876" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8061351759185876"
      crossorigin="anonymous"></script>
@@ -54,6 +54,9 @@
         </span>
       </div>
       <div class="utility-right">
+        <button type="button" class="util-btn" id="open-epaper-btn">
+          e-Paper (PDF)
+        </button>
         <button type="button" class="util-btn" id="open-saved-btn">
           Saved (<span id="saved-count">0</span>)
         </button>
@@ -121,6 +124,7 @@
           <li><button type="button" class="cat-btn" data-category="Culture">Culture</button></li>
           <li><button type="button" class="cat-btn" data-category="Opinion">Opinion</button></li>
         </ul>
+        <button type="button" class="nav-epaper-btn" id="nav-epaper-btn">Today's e-Paper</button>
       </div>
     </nav>
   </header>
@@ -334,6 +338,7 @@
       <div>
         <h5>All-India Wire</h5>
         <ul class="footer-links">
+          <li><button type="button" id="footer-open-epaper">Today's e-Paper (PDF)</button></li>
           <li><a href="#newspaper-directory">Indian Newspapers</a></li>
           <li><a href="#all-india-weather-section">All-India Weather</a></li>
           <li><button type="button" id="footer-sync-now">Refresh Latest News</button></li>
@@ -470,10 +475,37 @@
     </div>
   </div>
 
+  <!-- BROADSHEET e-PAPER / PDF NEWSPAPER MODAL -->
+  <div id="epaper-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="epaper-heading">
+    <div class="modal-sheet modal-epaper">
+      <div class="modal-topbar epaper-topbar">
+        <div class="epaper-brand-bar">
+          <h2 id="epaper-heading" class="modal-title-sm">TVM e-Paper · Broadsheet Edition</h2>
+          <div class="epaper-page-tabs" id="epaper-page-tabs">
+            <button type="button" class="epaper-tab active" data-epage="1">P1 Front</button>
+            <button type="button" class="epaper-tab" data-epage="2">P2 हिंदी</button>
+            <button type="button" class="epaper-tab" data-epage="3">P3 Business &amp; Tech</button>
+            <button type="button" class="epaper-tab" data-epage="4">P4 Regions &amp; Opinion</button>
+            <button type="button" class="epaper-tab" data-epage="all">All 4 Pages</button>
+          </div>
+        </div>
+        <div class="epaper-actions">
+          <button type="button" class="util-btn" id="epaper-zoom-out" title="Zoom out">A-</button>
+          <button type="button" class="util-btn" id="epaper-zoom-in" title="Zoom in">A+</button>
+          <button type="button" class="util-btn util-btn-accent" id="epaper-download-pdf-btn">Download / Print PDF</button>
+          <button type="button" class="modal-close" data-close-modal="epaper-modal" aria-label="Close e-Paper">&times;</button>
+        </div>
+      </div>
+      <div id="epaper-desk" class="epaper-desk">
+        <div id="epaper-pages" class="epaper-pages"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="data.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
