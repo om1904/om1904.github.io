@@ -25,6 +25,8 @@
     tickerIndex: 0,
     activeArticleId: null,
     readerFontSize: 17,
+    epaperPage: "1",
+    epaperScale: 1,
     selectedSlotId: window.AD_SLOTS[0].id,
     trendingTopics: [],
     syncMeta: {
@@ -1359,6 +1361,10 @@
 
       const artCard = e.target.closest("[data-article-id]");
       if (artCard) {
+        const epaperModal = document.getElementById("epaper-modal");
+        if (epaperModal && !epaperModal.classList.contains("hidden") && epaperModal.contains(artCard)) {
+          closeModal("epaper-modal");
+        }
         openArticle(artCard.dataset.articleId);
         return;
       }
@@ -1537,6 +1543,347 @@
       resetFilters();
       showToast("Demo news and ad campaigns reset");
     });
+
+    // Broadsheet e-Paper / PDF Newspaper triggers
+    ["open-epaper-btn", "nav-epaper-btn", "footer-open-epaper"].forEach((btnId) => {
+      const el = document.getElementById(btnId);
+      if (el) el.addEventListener("click", openEpaperEdition);
+    });
+
+    const epaperTabs = document.getElementById("epaper-page-tabs");
+    if (epaperTabs) {
+      epaperTabs.addEventListener("click", (e) => {
+        const tab = e.target.closest(".epaper-tab");
+        if (!tab) return;
+        setEpaperPage(tab.dataset.epage || "1");
+      });
+    }
+
+    const zoomOutBtn = document.getElementById("epaper-zoom-out");
+    const zoomInBtn = document.getElementById("epaper-zoom-in");
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener("click", () => {
+        state.epaperScale = Math.max(0.8, Number((state.epaperScale - 0.1).toFixed(2)));
+        const pagesEl = document.getElementById("epaper-pages");
+        if (pagesEl) pagesEl.style.setProperty("--epaper-scale", String(state.epaperScale));
+      });
+    }
+    if (zoomInBtn) {
+      zoomInBtn.addEventListener("click", () => {
+        state.epaperScale = Math.min(1.3, Number((state.epaperScale + 0.1).toFixed(2)));
+        const pagesEl = document.getElementById("epaper-pages");
+        if (pagesEl) pagesEl.style.setProperty("--epaper-scale", String(state.epaperScale));
+      });
+    }
+
+    const dlPdfBtn = document.getElementById("epaper-download-pdf-btn");
+    if (dlPdfBtn) dlPdfBtn.addEventListener("click", downloadEpaperPdf);
+  }
+
+  // ========================================================
+  // BROADSHEET e-PAPER & PDF NEWSPAPER EDITION
+  // ========================================================
+  function epaperLeadHtml(art, paraCount = 3) {
+    if (!art) return "";
+    const paras = ensureFullArticleParagraphs(art).slice(0, paraCount);
+    const photo = art.imageUrl
+      ? `<img class="epaper-photo" src="${escapeHTML(art.imageUrl)}" alt="${escapeHTML(art.title)}" onerror="this.remove()" />`
+      : "";
+    return `
+      <article class="epaper-story" data-article-id="${art.id}">
+        <div class="epaper-kicker">${escapeHTML(art.category)}${art.sourceName ? " · " + escapeHTML(art.sourceName) : ""}</div>
+        <h2 class="epaper-h1">${escapeHTML(art.title)}</h2>
+        <div class="epaper-byline">By ${escapeHTML(art.author || "TVM Bureau")} · ${escapeHTML(art.publishedAt || "Today")}</div>
+        ${photo}
+        <div class="epaper-prose epaper-lead-columns">
+          ${paras.map((p) => `<p>${escapeHTML(p)}</p>`).join("")}
+        </div>
+      </article>
+    `;
+  }
+
+  function epaperColumnHtml(art, withPhoto = false) {
+    if (!art) return "";
+    const paras = ensureFullArticleParagraphs(art).slice(0, 2);
+    const photo =
+      withPhoto && art.imageUrl
+        ? `<img class="epaper-photo-sm" src="${escapeHTML(art.imageUrl)}" alt="${escapeHTML(art.title)}" onerror="this.remove()" />`
+        : "";
+    return `
+      <article class="epaper-story" data-article-id="${art.id}">
+        <div class="epaper-kicker">${escapeHTML(art.category)}${art.language && art.language !== "English" ? " · " + escapeHTML(art.language) : ""}</div>
+        <h3 class="epaper-h2">${escapeHTML(art.title)}</h3>
+        <div class="epaper-byline">${escapeHTML(art.author || "TVM Desk")} · ${escapeHTML(art.publishedAt || "Today")}</div>
+        ${photo}
+        <div class="epaper-prose">
+          ${paras.map((p) => `<p>${escapeHTML(p)}</p>`).join("")}
+        </div>
+      </article>
+    `;
+  }
+
+  function epaperBriefHtml(art) {
+    if (!art) return "";
+    return `
+      <article class="epaper-story" data-article-id="${art.id}" style="margin-bottom: 10px;">
+        <div class="epaper-kicker">${escapeHTML(art.category)}</div>
+        <h4 class="epaper-h3">${escapeHTML(art.title)}</h4>
+        <p class="epaper-prose" style="font-size: 0.92em;">${escapeHTML(art.deck || "")}</p>
+      </article>
+    `;
+  }
+
+  function pickUniqueStories(preferredList, usedIds, count) {
+    const out = [];
+    for (const a of preferredList) {
+      if (a && !usedIds.has(a.id)) {
+        usedIds.add(a.id);
+        out.push(a);
+        if (out.length >= count) break;
+      }
+    }
+    if (out.length < count) {
+      for (const a of state.articles) {
+        if (a && !usedIds.has(a.id)) {
+          usedIds.add(a.id);
+          out.push(a);
+          if (out.length >= count) break;
+        }
+      }
+    }
+    return out;
+  }
+
+  function renderEpaperEdition() {
+    const container = document.getElementById("epaper-pages");
+    if (!container || !state.articles.length) return;
+
+    const todayStr = new Date().toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    });
+
+    const used = new Set();
+
+    // Page 1: National & Lead Stories (English/India)
+    const frontPool = state.articles.filter((a) => (a.language || "English") === "English" && a.category !== "Opinion");
+    const p1Lead =
+      frontPool.find((a) => a.isHero && a.imageUrl) ||
+      frontPool.find((a) => a.imageUrl) ||
+      frontPool[0] ||
+      state.articles[0];
+    if (p1Lead) used.add(p1Lead.id);
+    const p1Briefs = pickUniqueStories(frontPool, used, 2);
+    const p1Lower = pickUniqueStories(frontPool, used, 3);
+
+    // Page 2: Hindi Edition
+    const hindiPool = state.articles.filter((a) => a.language === "Hindi" || a.category === "Hindi");
+    const p2Lead = hindiPool.find((a) => a.imageUrl) || hindiPool[0];
+    if (p2Lead) used.add(p2Lead.id);
+    const p2Briefs = pickUniqueStories(hindiPool, used, 2);
+    const p2Lower = pickUniqueStories(hindiPool, used, 3);
+
+    // Page 3: Business, Markets & Technology
+    const bizPool = state.articles.filter((a) => a.category === "Business" || a.category === "Technology" || a.category === "Science");
+    const p3Lead = bizPool.find((a) => !used.has(a.id) && a.imageUrl) || bizPool.find((a) => !used.has(a.id));
+    if (p3Lead) used.add(p3Lead.id);
+    const p3Briefs = pickUniqueStories(bizPool, used, 2);
+    const p3Lower = pickUniqueStories(bizPool, used, 3);
+
+    // Page 4: Regional Press, Sports & Opinion
+    const regPool = state.articles.filter(
+      (a) =>
+        (a.language && a.language !== "English" && a.language !== "Hindi") ||
+        a.category === "Opinion" ||
+        a.category === "Sports" ||
+        a.category === "Culture"
+    );
+    const p4Lead = regPool.find((a) => !used.has(a.id) && a.imageUrl) || regPool.find((a) => !used.has(a.id));
+    if (p4Lead) used.add(p4Lead.id);
+    const p4Briefs = pickUniqueStories(regPool, used, 2);
+    const p4Lower = pickUniqueStories(regPool, used, 3);
+
+    const weatherRows = INDIA_WEATHER_CITIES.slice(0, 6)
+      .map((c) => `<tr><td><strong>${escapeHTML(c.city)}</strong></td><td style="text-align:right;">${escapeHTML(String(c.temp))}°C · ${escapeHTML(c.cond)}</td></tr>`)
+      .join("");
+
+    container.style.setProperty("--epaper-scale", String(state.epaperScale));
+    container.innerHTML = `
+      <!-- PAGE 1: FRONT PAGE -->
+      <section class="epaper-sheet" data-epage="1">
+        <header class="epaper-masthead">
+          <div class="epaper-mast-top">
+            <span class="epaper-mast-stamp"><span>TVM</span><span></span></span>
+            <h1 class="epaper-mast-title">THE VARTAMANDALA</h1>
+          </div>
+          <div class="epaper-mast-sub">द वार्तामंडला · Independent All-India Broadsheet Edition</div>
+          <div class="epaper-dateline-bar">
+            <span>Vol. I · All-India Edition</span>
+            <span>${escapeHTML(todayStr)}</span>
+            <span>New Delhi · Mumbai · Bengaluru</span>
+            <span>Page 1 · Front Page</span>
+          </div>
+        </header>
+
+        <div class="epaper-grid-3">
+          <div class="epaper-lead-span2">${epaperLeadHtml(p1Lead, 3)}</div>
+          <div class="epaper-col">
+            <div class="epaper-kicker" style="border-bottom:1px solid #111;padding-bottom:3px;margin-bottom:8px;">NATIONAL BRIEFS</div>
+            ${p1Briefs.map(epaperBriefHtml).join('<hr class="epaper-rule-light" />')}
+            <div class="epaper-box">
+              <div class="epaper-box-title">All-India Weather &amp; Markets</div>
+              <table class="epaper-mini-table">
+                ${weatherRows}
+                <tr><td><strong>NIFTY 50</strong></td><td style="text-align:right;">+0.78%</td></tr>
+                <tr><td><strong>SENSEX</strong></td><td style="text-align:right;">+0.82%</td></tr>
+                <tr><td><strong>USD / INR</strong></td><td style="text-align:right;">₹84.62</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <hr class="epaper-rule" />
+
+        <div class="epaper-grid-3">
+          ${p1Lower.map((art, i) => `<div class="epaper-col">${epaperColumnHtml(art, i === 0)}</div>`).join("")}
+        </div>
+
+        <footer class="epaper-page-footer">
+          <span>The VartaMandala (TVM) · om1904.github.io</span>
+          <span>Click any headline to open full story · Page 1 of 4</span>
+        </footer>
+      </section>
+
+      <!-- PAGE 2: HINDI EDITION -->
+      <section class="epaper-sheet" data-epage="2">
+        <div class="epaper-running-head">
+          <span>THE VARTAMANDALA (TVM) · हिंदी समाचार</span>
+          <span>${escapeHTML(todayStr)}</span>
+          <span>पृष्ठ 2 · Hindi Edition</span>
+        </div>
+
+        <div class="epaper-grid-3">
+          <div class="epaper-lead-span2">${epaperLeadHtml(p2Lead, 3)}</div>
+          <div class="epaper-col">
+            <div class="epaper-kicker" style="border-bottom:1px solid #111;padding-bottom:3px;margin-bottom:8px;">प्रमुख समाचार संक्षेप</div>
+            ${p2Briefs.map(epaperBriefHtml).join('<hr class="epaper-rule-light" />')}
+          </div>
+        </div>
+
+        <hr class="epaper-rule" />
+
+        <div class="epaper-grid-3">
+          ${p2Lower.map((art, i) => `<div class="epaper-col">${epaperColumnHtml(art, i === 1)}</div>`).join("")}
+        </div>
+
+        <footer class="epaper-page-footer">
+          <span>द वार्तामंडला हिंदी डेस्क · om1904.github.io</span>
+          <span>Page 2 of 4</span>
+        </footer>
+      </section>
+
+      <!-- PAGE 3: BUSINESS & TECH -->
+      <section class="epaper-sheet" data-epage="3">
+        <div class="epaper-running-head">
+          <span>THE VARTAMANDALA (TVM) · BUSINESS &amp; TECHNOLOGY</span>
+          <span>${escapeHTML(todayStr)}</span>
+          <span>Page 3</span>
+        </div>
+
+        <div class="epaper-grid-3">
+          <div class="epaper-lead-span2">${epaperLeadHtml(p3Lead, 3)}</div>
+          <div class="epaper-col">
+            <div class="epaper-kicker" style="border-bottom:1px solid #111;padding-bottom:3px;margin-bottom:8px;">MARKETS &amp; TECH WIRE</div>
+            ${p3Briefs.map(epaperBriefHtml).join('<hr class="epaper-rule-light" />')}
+          </div>
+        </div>
+
+        <hr class="epaper-rule" />
+
+        <div class="epaper-grid-3">
+          ${p3Lower.map((art, i) => `<div class="epaper-col">${epaperColumnHtml(art, i === 0)}</div>`).join("")}
+        </div>
+
+        <footer class="epaper-page-footer">
+          <span>TVM Business &amp; Policy Desk · om1904.github.io</span>
+          <span>Page 3 of 4</span>
+        </footer>
+      </section>
+
+      <!-- PAGE 4: REGIONAL PRESS, CRICKET & OPINION -->
+      <section class="epaper-sheet" data-epage="4">
+        <div class="epaper-running-head">
+          <span>THE VARTAMANDALA (TVM) · REGIONAL INDIA, SPORTS &amp; OPINION</span>
+          <span>${escapeHTML(todayStr)}</span>
+          <span>Page 4</span>
+        </div>
+
+        <div class="epaper-grid-3">
+          <div class="epaper-lead-span2">${epaperLeadHtml(p4Lead, 3)}</div>
+          <div class="epaper-col">
+            <div class="epaper-kicker" style="border-bottom:1px solid #111;padding-bottom:3px;margin-bottom:8px;">REGIONAL &amp; EDITORIAL</div>
+            ${p4Briefs.map(epaperBriefHtml).join('<hr class="epaper-rule-light" />')}
+            <div class="epaper-box">
+              <div class="epaper-box-title">About This Digital Broadsheet</div>
+              <p style="font-size:11px;line-height:1.45;color:#333;">Published daily by The VartaMandala (TVM) across English, Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi &amp; Urdu. Use "Download / Print PDF" to save all 4 pages as an A4 PDF newspaper.</p>
+            </div>
+          </div>
+        </div>
+
+        <hr class="epaper-rule" />
+
+        <div class="epaper-grid-3">
+          ${p4Lower.map((art, i) => `<div class="epaper-col">${epaperColumnHtml(art, i === 2)}</div>`).join("")}
+        </div>
+
+        <footer class="epaper-page-footer">
+          <span>© 2026 The VartaMandala (TVM) · Printed Edition View</span>
+          <span>Page 4 of 4</span>
+        </footer>
+      </section>
+    `;
+
+    setEpaperPage(state.epaperPage || "1");
+  }
+
+  function setEpaperPage(page) {
+    state.epaperPage = page;
+    document.querySelectorAll("#epaper-page-tabs .epaper-tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.epage === page);
+    });
+    document.querySelectorAll("#epaper-pages .epaper-sheet").forEach((sheet) => {
+      const show = page === "all" || sheet.dataset.epage === page;
+      sheet.classList.toggle("epage-hidden", !show);
+    });
+    const desk = document.getElementById("epaper-desk");
+    if (desk) desk.scrollTop = 0;
+  }
+
+  function openEpaperEdition() {
+    renderEpaperEdition();
+    openModal("epaper-modal");
+  }
+
+  function downloadEpaperPdf() {
+    const prevTitle = document.title;
+    const isoDate = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    document.title = `The-VartaMandala-TVM-ePaper-${isoDate}`;
+    document.body.classList.add("printing-epaper");
+    showToast('Choose "Save as PDF" as the destination to save your 4-page newspaper PDF');
+
+    const cleanup = () => {
+      document.body.classList.remove("printing-epaper");
+      document.title = prevTitle;
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+
+    setTimeout(() => {
+      window.print();
+    }, 150);
   }
 
   document.addEventListener("DOMContentLoaded", init);
